@@ -15,3 +15,4 @@
 - **玩法方向：解压打包 ASMR。** 参考短视频平台上的「打包发货」视频，目标是解压、顺滑、整齐的打包手感。老大明确说过（2026-11-26）：**顾客不用出场，游戏不需要故事。** 借鉴经营类游戏的顾客反应、熟客剧情等建议都被否了。判断改动看：手感和流畅度（箱子整齐、声音好听、少跳转、反馈温和不惩罚）。
 - **必须检查的尺寸：** 手机（包括 SE 667×375 横屏）和 iPad 横屏都要看有没有裁切、重叠。
 - **浏览器预览：** python http.server 读不了 iCloud 文件夹，要复制到 iCloud 外面再起服务。
+- **iOS 编译检查（2026-12-04）：** 先 `rsync -a --delete --exclude .git` 到 `~/luckybags-build` 再在 `iOS/` 里 xcodebuild（scheme `LuckyBags`、`LuckyBagsCN`，模拟器 Debug，`CODE_SIGNING_ALLOWED=NO`），改好的文件写回 iCloud。SPM 锁在 GoogleMobileAds 13.13.0 / UMP 3.1.0。GMA 13 里不带参数的 `MobileAds.shared.start()` 是 async 版本，非 async 上下文要写 `start(completionHandler: nil)`。

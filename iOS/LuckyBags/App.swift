@@ -358,7 +358,7 @@ final class TopBanner: NSObject, BannerViewDelegate {
                 guard let self else { return }
                 self.starting = false
                 guard ConsentInformation.shared.canRequestAds, !self.removed else { return }
-                MobileAds.shared.start()
+                MobileAds.shared.start(completionHandler: nil)
                 self.load()
             }
         }
