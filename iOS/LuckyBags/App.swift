@@ -1,6 +1,10 @@
 import StoreKit
 import UIKit
 import WebKit
+#if canImport(GoogleMobileAds)
+import GoogleMobileAds
+import UserMessagingPlatform
+#endif
 
 /// The one-time purchase that opens chapters two to ten. Chapter one is free.
 @MainActor
@@ -24,6 +28,10 @@ final class FullGameStore {
     deinit { updates?.cancel() }
 
     func owned() async -> Bool {
+        #if PAID_EDITION
+        // 买断版（国区）：下载即完整版，没有内购也没有广告。
+        return true
+        #else
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result, transaction.productID == Self.productID,
                transaction.revocationDate == nil {
@@ -31,6 +39,7 @@ final class FullGameStore {
             }
         }
         return false
+        #endif
     }
 
     private func loadProduct() async throws -> Product? {
@@ -98,6 +107,8 @@ final class GameScene: UIResponder, UIWindowSceneDelegate {
 /// replacement form one transaction, including the order and its earnings.
 final class StoreBridge: NSObject, WKScriptMessageHandlerWithReply {
     let fullGame = FullGameStore()
+    /// Called after a purchase or restore that unlocks the full game, so the ad bar can go away.
+    var onUnlocked: (() -> Void)?
     private func saveURL(_ slot: String = "current") throws -> URL {
         let base = try FileManager.default.url(for: .applicationSupportDirectory,
                                                 in: .userDomainMask, appropriateFor: nil, create: true)
@@ -139,8 +150,10 @@ final class StoreBridge: NSObject, WKScriptMessageHandlerWithReply {
                 case "store-price":
                     let price = await fullGame.price()
                     replyHandler(price.map { $0 as Any } ?? NSNull(), nil)
-                case "purchase": replyHandler(await fullGame.purchase(), nil)
-                case "restore": replyHandler(await fullGame.restore(), nil)
+                case "purchase", "restore":
+                    let result = operation == "purchase" ? await fullGame.purchase() : await fullGame.restore()
+                    if result == "owned" { onUnlocked?() }
+                    replyHandler(result, nil)
                 default: replyHandler(nil, "Unknown operation")
                 }
             }
@@ -201,6 +214,12 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
     private let bridge = StoreBridge()
     private var webView: WKWebView!
     private var gameRoot: URL?
+    /// Strip above the game that holds the banner. Zero height until an ad arrives, and for full-game owners.
+    private let adBar = UIView()
+    private var adBarHeight: NSLayoutConstraint!
+    #if canImport(GoogleMobileAds)
+    private lazy var ads = TopBanner(host: self)
+    #endif
     override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
 
     override func viewDidLoad() {
@@ -210,9 +229,17 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
         let config = WKWebViewConfiguration()
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "lucky")
         config.mediaTypesRequiringUserActionForPlayback = []
+        adBar.backgroundColor = paper
+        adBar.clipsToBounds = true
+        adBar.translatesAutoresizingMaskIntoConstraints = false
+        let rule = UIView()
+        rule.backgroundColor = UIColor(red: 0.27, green: 0.15, blue: 0.22, alpha: 1)
+        rule.translatesAutoresizingMaskIntoConstraints = false
+        adBar.addSubview(rule)
+        view.addSubview(adBar)
         let web = WKWebView(frame: view.bounds, configuration: config)
         webView = web
-        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.translatesAutoresizingMaskIntoConstraints = false
         web.isOpaque = false
         web.backgroundColor = paper
         web.scrollView.backgroundColor = paper
@@ -226,11 +253,50 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
         web.scrollView.delegate = self
         web.navigationDelegate = self
         view.addSubview(web)
-        bridge.fullGame.onChange = { [weak web] in
+        adBarHeight = adBar.heightAnchor.constraint(equalToConstant: 0)
+        NSLayoutConstraint.activate([
+            adBar.topAnchor.constraint(equalTo: view.topAnchor),
+            adBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            adBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            adBarHeight,
+            rule.leadingAnchor.constraint(equalTo: adBar.leadingAnchor),
+            rule.trailingAnchor.constraint(equalTo: adBar.trailingAnchor),
+            rule.bottomAnchor.constraint(equalTo: adBar.bottomAnchor),
+            rule.heightAnchor.constraint(equalToConstant: 2),
+            web.topAnchor.constraint(equalTo: adBar.bottomAnchor),
+            web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        bridge.fullGame.onChange = { [weak self, weak web] in
             web?.evaluateJavaScript("dispatchEvent(new Event('lucky-store'))")
+            self?.refreshAds()
         }
+        bridge.onUnlocked = { [weak self] in self?.refreshAds() }
         loadGame()
     }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        refreshAds()
+    }
+
+    /// Shows the banner for players who have not bought the full game; removes it for everyone else.
+    private func refreshAds() {
+        #if canImport(GoogleMobileAds)
+        Task { @MainActor in
+            if await bridge.fullGame.owned() { ads.remove() } else { ads.start() }
+        }
+        #endif
+    }
+
+    /// Opens or closes the strip. The page below gets the rest of the screen and re-lays itself out.
+    fileprivate func setAdBar(bannerHeight: CGFloat) {
+        adBarHeight.constant = bannerHeight > 0 ? view.safeAreaInsets.top + bannerHeight + 2 : 0
+        view.layoutIfNeeded()
+    }
+
+    fileprivate var adBarView: UIView { adBar }
 
     private func loadGame() {
         guard let start = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Game") else {
@@ -267,3 +333,68 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
         webView.scrollView.setZoomScale(1, animated: false)
     }
 }
+
+#if canImport(GoogleMobileAds)
+/// AdMob 顶部横幅。外区版用；买断版（PAID_EDITION）不链接 GoogleMobileAds，这段不会编译进去。
+@MainActor
+final class TopBanner: NSObject, BannerViewDelegate {
+    /// 现在是 Google 官方测试广告单元。老大的 AdMob 广告单元 ID 到了以后换成真的（Info.plist 的 GADApplicationIdentifier 也一起换）。
+    static let unitID = "ca-app-pub-3940256099942544/2435281174"
+    private weak var host: GameController?
+    private var banner: BannerView?
+    private var starting = false
+    private var removed = false
+
+    init(host: GameController) { self.host = host }
+
+    func start() {
+        removed = false
+        guard banner == nil, !starting, let host else { return }
+        starting = true
+        // 欧盟/英国等地区先按 Google 要求征得同意；其他地区这一步直接通过。
+        ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { [weak self] _ in
+            Task { @MainActor in
+                try? await ConsentForm.loadAndPresentIfRequired(from: host)
+                guard let self else { return }
+                self.starting = false
+                guard ConsentInformation.shared.canRequestAds, !self.removed else { return }
+                MobileAds.shared.start()
+                self.load()
+            }
+        }
+    }
+
+    private func load() {
+        guard let host, banner == nil else { return }
+        let width = host.view.bounds.inset(by: host.view.safeAreaInsets).width
+        let view = BannerView(adSize: largeAnchoredAdaptiveBanner(width: width))
+        view.adUnitID = Self.unitID
+        view.rootViewController = host
+        view.delegate = self
+        view.translatesAutoresizingMaskIntoConstraints = false
+        let bar = host.adBarView
+        bar.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.centerXAnchor.constraint(equalTo: bar.centerXAnchor),
+            view.bottomAnchor.constraint(equalTo: bar.bottomAnchor, constant: -2),
+        ])
+        banner = view
+        view.load(Request())
+    }
+
+    func remove() {
+        removed = true
+        banner?.removeFromSuperview()
+        banner = nil
+        host?.setAdBar(bannerHeight: 0)
+    }
+
+    // 第一次有广告才把横条撑开；之后刷新失败就留着上一条，画面不跳。
+    func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+        guard bannerView === banner else { return }
+        host?.setAdBar(bannerHeight: bannerView.adSize.size.height)
+    }
+
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {}
+}
+#endif
