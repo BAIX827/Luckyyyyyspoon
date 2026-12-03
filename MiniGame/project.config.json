@@ -1,0 +1,11 @@
+{
+  "description": "幸运盲袋 微信小游戏",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "幸运盲袋",
+  "libVersion": "3.6.0",
+  "setting": {"urlCheck": false, "es6": true, "enhance": true, "minified": true, "postcss": false},
+  "packOptions": {"ignore": [], "include": []},
+  "condition": {},
+  "editorSetting": {"tabIndent": "insertSpaces", "tabSize": 2}
+}
