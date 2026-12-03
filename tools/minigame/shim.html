@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Runs the mini game in a desktop browser for quick checks: serve MiniGame/ and open ?shim. Not shipped. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block}</style></head><body>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search);
+  const safeL=+(q.get('safe')||0);
+  let first=true;const handlers={start:[],end:[],move:[],cancel:[]};
+  const fontFamily='FusionPixelShim';
+  window.GameGlobal=window;
+  window.wx={
+    getSystemInfoSync:()=>({windowWidth:innerWidth,windowHeight:innerHeight,pixelRatio:devicePixelRatio,safeArea:{left:safeL,right:innerWidth-safeL,top:0,bottom:innerHeight}}),
+    createCanvas(){const c=document.createElement('canvas');if(first){first=false;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px';document.body.append(c);
+      const ev=(type,e)=>{const list=(e.changedTouches?[...e.changedTouches]:[e]).map(t=>({clientX:t.clientX,clientY:t.clientY}));handlers[type].forEach(h=>h({touches:list,changedTouches:list}));};
+      c.addEventListener('mousedown',e=>ev('start',e));c.addEventListener('mouseup',e=>ev('end',e));c.addEventListener('mousemove',e=>e.buttons&&ev('move',e));}
+      return c;},
+    createImage:()=>new Image(),
+    loadFont(path){const f=new FontFace(fontFamily,`url(${path})`);document.fonts.add(f);f.load();return fontFamily;},
+    getStorageSync:k=>localStorage.getItem(k)||'',setStorageSync:(k,v)=>localStorage.setItem(k,v),
+    onTouchStart:h=>handlers.start.push(h),onTouchEnd:h=>handlers.end.push(h),onTouchMove:h=>handlers.move.push(h),onTouchCancel:h=>handlers.cancel.push(h),
+    createInnerAudioContext(){const a=new Audio();return {set src(v){a.src=v},set loop(v){a.loop=v},set volume(v){a.volume=v},play(){a.play().catch(()=>{})},pause(){a.pause()},stop(){a.pause()},seek(t){a.currentTime=t}};},
+    setInnerAudioOption(){},vibrateShort(){},onShow(){},onHide(){},
+    loadSubpackage(o){setTimeout(()=>o.success&&o.success(),0);return {};}
+  };
+  const cache={};
+  window.require=function req(path,base=''){
+    const url=new URL(path.endsWith('.js')?path:path+'.js',location.origin+'/'+base).pathname.slice(1);
+    if(cache[url])return cache[url].exports;
+    const x=new XMLHttpRequest();x.open('GET','/'+url,false);x.send();
+    const module={exports:{}};cache[url]=module;
+    const dir=url.slice(0,url.lastIndexOf('/')+1);
+    new Function('module','exports','require',x.responseText+'\n//# sourceURL=/'+url)(module,module.exports,p=>req(p,dir));
+    return module.exports;
+  };
+  require('game.js');
+})();
+</script></body></html>

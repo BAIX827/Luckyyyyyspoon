@@ -153,7 +153,7 @@ function frame() {
     if (im.ready) {
       const k = Math.max(sw / im.width, sh / im.height);
       ctx.drawImage(im, (sw - im.width * k) / 2, (sh - im.height * k) / 2, im.width * k, im.height * k);
-      ctx.fillStyle = 'rgba(40,24,30,.45)'; ctx.fillRect(0, 0, sw, sh);
+      ctx.fillStyle = 'rgba(40,24,30,.62)'; ctx.fillRect(0, 0, sw, sh);
     }
   }
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
