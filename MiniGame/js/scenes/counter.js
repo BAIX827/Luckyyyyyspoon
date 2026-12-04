@@ -465,7 +465,6 @@ module.exports = app => {
     enter() { fx = {}; dialog = null; if (!A()) app.go('home'); },
     draw(t) {
       const a = A(); if (!a) return;
-      E.draw(E.art('counter-bg.jpg'), 0, 0, E.W, E.H);
       if (app.local.zoomBay && ['shelf', 'pack'].includes(a.stage)) drawZoom(a, t);
       else drawShelfOverview(a);
       drawTicket(a);

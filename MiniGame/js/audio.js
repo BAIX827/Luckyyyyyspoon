@@ -27,4 +27,10 @@ function syncMusic(on) {
 }
 wx.onShow && wx.onShow(() => { if (wanted) syncMusic(true); });
 wx.onHide && wx.onHide(() => { try { music && music.pause(); } catch (e) {} });
-module.exports = {play, syncMusic};
+// Create the players ahead of time, a few per frame, so the first tap never waits on audio setup.
+function warm(names) {
+  let i = 0;
+  const step = () => { for (let n = 0; n < 3 && i < names.length; n++, i++) voice(names[i]); if (i < names.length) setTimeout(step, 60); };
+  step();
+}
+module.exports = {play, syncMusic, warm};

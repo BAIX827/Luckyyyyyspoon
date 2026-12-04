@@ -7,7 +7,6 @@ module.exports = app => {
     backdrop: () => 'request-ch1.jpg',
     enter(id) { level = C.levels[id - 1]; shown = E.now(); },
     draw(t) {
-      E.draw(E.art('request-ch1.jpg'), 0, 0, E.W, E.H);
       E.hit(R.back, () => { app.sound('tick'); app.go('home'); });
       if (!level) return;
       const ctx = E.ctx, theme = C.themes[level.theme];

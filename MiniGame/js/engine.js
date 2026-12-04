@@ -6,7 +6,7 @@ const W = L.W, H = L.H;
 
 const info = wx.getSystemInfoSync();
 const sw = Math.max(info.windowWidth, info.windowHeight), sh = Math.min(info.windowWidth, info.windowHeight);
-const dpr = Math.min(info.pixelRatio || 2, 3);
+const dpr = Math.min(info.pixelRatio || 2, 2);
 const canvas = wx.createCanvas();
 canvas.width = Math.round(sw * dpr); canvas.height = Math.round(sh * dpr);
 const ctx = canvas.getContext('2d');
@@ -125,8 +125,11 @@ wx.onTouchEnd(e => {
   if (!t || !start || !start.target || busy) return;
   const p = toDesign(t);
   if (Math.hypot(p.x - start.p.x, p.y - start.p.y) > 14) return;
-  const target = find(p);
-  if (target && target.fn === start.target.fn) target.fn(p);
+  // Hit regions are rebuilt every frame, so match the press by where it landed, not by identity.
+  const target = find(p), r = start.target.r;
+  const inside = q => q.x >= r[0] - 6 && q.x <= r[0] + r[2] + 6 && q.y >= r[1] - 6 && q.y <= r[1] + r[3] + 6;
+  if (target && inside(p)) target.fn(p);
+  else if (inside(p)) start.target.fn(p);
 });
 wx.onTouchCancel(() => { touch = null; });
 async function lock(fn) { busy++; try { return await fn(); } finally { busy--; } }
@@ -137,6 +140,24 @@ function note(str, ms = 2400) { toast = {str, until: now() + ms}; }
 
 // ---- loop ----
 const game = {scene: null, onUnlock: null};
+// One offscreen canvas per background: the dimmed letterbox fill plus the scene art,
+// so each frame starts with a single drawImage instead of two full-screen JPEG scales.
+const layers = {};
+let layerCanvas = null;
+function backdropLayer(name) {
+  if (layers.name === name && layers.ready) return layerCanvas;
+  const im = art(name); if (!im.ready) return null;
+  if (!layerCanvas) { layerCanvas = wx.createCanvas(); layerCanvas.width = canvas.width; layerCanvas.height = canvas.height; }
+  const g = layerCanvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#3a2530'; g.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k = Math.max(sw / im.width, sh / im.height);
+  g.drawImage(im, (sw - im.width * k) / 2, (sh - im.height * k) / 2, im.width * k, im.height * k);
+  g.fillStyle = 'rgba(40,24,30,.62)'; g.fillRect(0, 0, sw, sh);
+  g.drawImage(im, ox, oy, W * scale, H * scale);
+  layers.name = name; layers.ready = true;
+  return layerCanvas;
+}
 function go(scene, arg) { game.scene = scene; scene.enter && scene.enter(arg); }
 function frame() {
   const t = now();
@@ -147,15 +168,8 @@ function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#3a2530'; ctx.fillRect(0, 0, sw, sh);
   const s = game.scene;
-  // Letterbox: the scene's backdrop, stretched to cover the screen and dimmed.
-  if (s && s.backdrop) {
-    const im = art(s.backdrop());
-    if (im.ready) {
-      const k = Math.max(sw / im.width, sh / im.height);
-      ctx.drawImage(im, (sw - im.width * k) / 2, (sh - im.height * k) / 2, im.width * k, im.height * k);
-      ctx.fillStyle = 'rgba(40,24,30,.62)'; ctx.fillRect(0, 0, sw, sh);
-    }
-  }
+  const base = s && s.backdrop ? backdropLayer(s.backdrop()) : null;
+  if (base) ctx.drawImage(base, 0, 0, sw, sh);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   hits = [];

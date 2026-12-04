@@ -27,7 +27,16 @@ for (const name of ['home', 'request', 'counter', 'result']) app.scenes[name] = 
 // Music may only start after a touch on some phones.
 E.game.onUnlock = () => { E.game.onUnlock = null; audio.syncMusic(app.state.settings.music); };
 
-function boot() { app.go('home'); }
+function boot() {
+  app.go('home');
+  // Warm up everything the first order touches: art, goods pictures and sounds.
+  const art = ['counter-bg.jpg','request-ch1.jpg','result-bg.jpg','bay-发饰.jpg','bay-书写.jpg','bay-纸品.jpg','bay-随身.jpg','bead-pool.png','spoon.png','parcel-open.png','parcel-closed.png','tray-live.png','ticket-short.png','ticket-tall.png'];
+  const items = [];
+  for (const color of Object.keys(C.themes)) C.kinds.forEach((k, kind) => k.styles.forEach((_, variant) => items.push('items/' + color + '-' + kind + '-' + variant + '.png')));
+  const chunks = async list => { for (let i = 0; i < list.length; i += 8) { await E.preload(list.slice(i, i + 8)); await E.wait(30); } };
+  setTimeout(() => chunks(art.map(a => 'images/' + a)).then(() => chunks(items)), 300);
+  audio.warm(['tick','paper','bell','scoop','bead-hit0','bead-hit1','bead-hit2','bead-hit3','bead-hit4','bead-hit5','book','cloth','pen','clip','land-soft','land-hard','match0','match1','match2','match3','full','miss','seal','reveal','zip','tape','ceramic']);
+}
 if (wx.loadSubpackage) {
   const task = wx.loadSubpackage({name: 'items', success: boot, fail: e => { console.warn('items subpackage', e); boot(); }});
   if (!task) boot();

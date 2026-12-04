@@ -9,7 +9,6 @@ module.exports = app => {
     backdrop: () => 'result-bg.jpg',
     enter(id) { order = app.state.orders.find(o => o.id === id) || app.state.orders[app.state.orders.length - 1]; shown = E.now(); },
     draw(t) {
-      E.draw(E.art('result-bg.jpg'), 0, 0, E.W, E.H);
       if (!order) return;
       const o = order, level = C.levels[o.level - 1];
       // the parcel photo
