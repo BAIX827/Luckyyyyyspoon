@@ -31,10 +31,10 @@ function boot() {
   app.go('home');
   // Warm up everything the first order touches: art, goods pictures and sounds.
   const art = ['counter-bg.jpg','request-ch1.jpg','result-bg.jpg','bay-hair.jpg','bay-pen.jpg','bay-paper.jpg','bay-carry.jpg','bead-pool.png','spoon.png','parcel-open.png','parcel-closed.png','tray-live.png','ticket-short.png','ticket-tall.png'];
-  const items = [];
-  for (const color of Object.keys(C.themes)) C.kinds.forEach((k, kind) => k.styles.forEach((_, variant) => items.push('items/' + color + '-' + kind + '-' + variant + '.png')));
   const chunks = async list => { for (let i = 0; i < list.length; i += 8) { await E.preload(list.slice(i, i + 8)); await E.wait(30); } };
-  setTimeout(() => chunks(art.map(a => 'images/' + a)).then(() => chunks(items)), 300);
+  // Only the art up front; goods pictures load when an order needs them (see counter.js),
+  // decoding all 180 at once makes phones stutter.
+  setTimeout(() => chunks(art.map(a => 'images/' + a)), 300);
   audio.warm(['tick','paper','bell','scoop','bead-hit0','bead-hit1','bead-hit2','bead-hit3','bead-hit4','bead-hit5','book','cloth','pen','clip','land-soft','land-hard','match0','match1','match2','match3','full','miss','seal','reveal','zip','tape','ceramic']);
 }
 if (wx.loadSubpackage) {

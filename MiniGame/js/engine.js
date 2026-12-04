@@ -1,6 +1,6 @@
 'use strict';
 // Canvas, input and timing for the mini game. Everything is drawn in the web game's
-// 844×390 design space (the size the art was baked at), scaled to fit the safe area.
+// 844×390 design space (the size the art was baked at), scaled to fill the screen.
 const L = require('./layout.js');
 const W = L.W, H = L.H;
 
@@ -11,12 +11,14 @@ const canvas = wx.createCanvas();
 canvas.width = Math.round(sw * dpr); canvas.height = Math.round(sh * dpr);
 const ctx = canvas.getContext('2d');
 
-// Keep the play area clear of the notch: fit inside the safe area, centre on screen.
-const safe = info.safeArea || {left: 0, right: sw, top: 0, bottom: sh};
-// In landscape the notch sits on the left or right; keep both sides clear by the larger inset.
-const insetL = Math.min(60, Math.max(0, safe.left || 0, sw - (safe.right || sw)));
-const scale = Math.min((sw - insetL * 2) / W, sh / H);
-const ox = (sw - W * scale) / 2, oy = (sh - H * scale) / 2;
+// Fill the screen: crop a sliver when the shape is almost the art's, otherwise fit the art
+// and blend the thin margins in from its edge pixels (no dark frame). The notch only ever
+// covers background: the buttons sit in the corners, clear of it.
+const cover = Math.max(sw / W, sh / H), fitScale = Math.min(sw / W, sh / H);
+const scale = cover / fitScale <= 1.05 ? cover : fitScale;
+// When cropping sideways, keep the left edge (back/pause buttons) and take the rest from the right.
+const spare = sw - W * scale;
+const ox = spare < 0 ? Math.max(spare, -8 * scale) : spare / 2, oy = (sh - H * scale) / 2;
 
 let font = 'sans-serif';
 try { font = wx.loadFont('fonts/fusion-pixel.ttf') || font; } catch (e) {}
@@ -162,7 +164,7 @@ function backdropLayer(name) {
     g.drawImage(im, 0, 0, im.width, e, 0, 0, sw, oy + 1);
     g.drawImage(im, 0, im.height - e, im.width, e, 0, oy + h - 1, sw, sh - oy - h + 1);
   }
-  g.fillStyle = 'rgba(40,24,30,.72)'; g.fillRect(0, 0, sw, sh);
+  g.fillStyle = 'rgba(40,24,30,.18)'; g.fillRect(0, 0, sw, sh);
   g.drawImage(im, ox, oy, w, h);
   layers.name = name; layers.ready = true;
   return layerCanvas;

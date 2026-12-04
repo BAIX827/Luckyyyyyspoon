@@ -20,6 +20,8 @@
     getStorageSync:k=>localStorage.getItem(k)||'',setStorageSync:(k,v)=>localStorage.setItem(k,v),
     onTouchStart:h=>handlers.start.push(h),onTouchEnd:h=>handlers.end.push(h),onTouchMove:h=>handlers.move.push(h),onTouchCancel:h=>handlers.cancel.push(h),
     createInnerAudioContext(){const a=new Audio();return {set src(v){a.src=v},set loop(v){a.loop=v},set volume(v){a.volume=v},play(){a.play().catch(()=>{})},pause(){a.pause()},stop(){a.pause()},seek(t){a.currentTime=t}};},
+    createWebAudioContext(){return new AudioContext();},
+    getFileSystemManager(){return {readFile({filePath,success,fail}){fetch(filePath).then(r=>r.arrayBuffer()).then(d=>success({data:d})).catch(e=>fail&&fail(e));}};},
     setInnerAudioOption(){},vibrateShort(){},onShow(){},onHide(){},
     loadSubpackage(o){setTimeout(()=>o.success&&o.success(),0);return {};}
   };
