@@ -162,7 +162,7 @@ function backdropLayer(name) {
     g.drawImage(im, 0, 0, im.width, e, 0, 0, sw, oy + 1);
     g.drawImage(im, 0, im.height - e, im.width, e, 0, oy + h - 1, sw, sh - oy - h + 1);
   }
-  g.fillStyle = 'rgba(40,24,30,.55)'; g.fillRect(0, 0, sw, sh);
+  g.fillStyle = 'rgba(40,24,30,.72)'; g.fillRect(0, 0, sw, sh);
   g.drawImage(im, ox, oy, w, h);
   layers.name = name; layers.ready = true;
   return layerCanvas;

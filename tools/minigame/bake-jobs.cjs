@@ -113,7 +113,7 @@ module.exports.push(
       }
       await hide('[data-act="add-piece"], .counter-desk, .counter-tools, .table-surface');
       await page.addStyleTag({content:'[data-act="add-piece"] *{visibility:hidden!important}'});
-      await shot('bay-'+bay,[0,0,844,300]);
+      await shot('bay-'+({'发饰':'hair','书写':'pen','纸品':'paper','随身':'carry'})[bay],[0,0,844,300]);
       await page.addStyleTag({content:'[data-act="add-piece"], .counter-desk, .counter-tools, .table-surface, [data-act="add-piece"] *{visibility:visible!important}'});
       await page.click('[data-act="station-close-rack"]',{force:true});await page.waitForTimeout(1000);
     }

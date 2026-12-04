@@ -30,7 +30,7 @@ E.game.onUnlock = () => { E.game.onUnlock = null; audio.syncMusic(app.state.sett
 function boot() {
   app.go('home');
   // Warm up everything the first order touches: art, goods pictures and sounds.
-  const art = ['counter-bg.jpg','request-ch1.jpg','result-bg.jpg','bay-发饰.jpg','bay-书写.jpg','bay-纸品.jpg','bay-随身.jpg','bead-pool.png','spoon.png','parcel-open.png','parcel-closed.png','tray-live.png','ticket-short.png','ticket-tall.png'];
+  const art = ['counter-bg.jpg','request-ch1.jpg','result-bg.jpg','bay-hair.jpg','bay-pen.jpg','bay-paper.jpg','bay-carry.jpg','bead-pool.png','spoon.png','parcel-open.png','parcel-closed.png','tray-live.png','ticket-short.png','ticket-tall.png'];
   const items = [];
   for (const color of Object.keys(C.themes)) C.kinds.forEach((k, kind) => k.styles.forEach((_, variant) => items.push('items/' + color + '-' + kind + '-' + variant + '.png')));
   const chunks = async list => { for (let i = 0; i < list.length; i += 8) { await E.preload(list.slice(i, i + 8)); await E.wait(30); } };

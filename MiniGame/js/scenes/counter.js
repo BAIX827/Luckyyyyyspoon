@@ -2,6 +2,9 @@
 // The packing counter: scoop beads, pour them on the tray, pick goods off the shelf, seal the box.
 // Positions come from the web game's layout (layout.js); rules from core.js.
 const icons = require('../icons.js');
+// image files use ASCII names: the WeChat simulator fails to load paths with Chinese characters
+const BAY_FILE = {'发饰': 'hair', '书写': 'pen', '纸品': 'paper', '随身': 'carry'};
+
 module.exports = app => {
   const {E, C} = app, L = E.L.counter, ctx = E.ctx;
   const colors = Object.keys(C.themes);
@@ -174,7 +177,7 @@ module.exports = app => {
   }
   function drawZoom(a, t) {
     const bay = app.local.zoomBay;
-    E.draw(E.art('bay-' + bay + '.jpg'), 0, 0, E.W, 300);
+    E.draw(E.art('bay-' + BAY_FILE[bay] + '.jpg'), 0, 0, E.W, 300);
     for (const c of zoomCubbies[bay]) if (!C.isStocked(a, c.kind)) drawCrates(c);
     const picking = a.stage === 'shelf' && a.bags.some(b => b.opened && b.pieces.length < b.quantity);
     for (const s of zoomSlots[bay]) {
