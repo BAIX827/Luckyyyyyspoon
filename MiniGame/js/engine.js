@@ -151,19 +151,30 @@ function backdropLayer(name) {
   const g = layerCanvas.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#3a2530'; g.fillRect(0, 0, layerCanvas.width, layerCanvas.height);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const k = Math.max(sw / im.width, sh / im.height);
-  g.drawImage(im, (sw - im.width * k) / 2, (sh - im.height * k) / 2, im.width * k, im.height * k);
-  g.fillStyle = 'rgba(40,24,30,.62)'; g.fillRect(0, 0, sw, sh);
-  g.drawImage(im, ox, oy, W * scale, H * scale);
+  // Letterbox: stretch only the outermost edge pixels of the art, so buttons baked into
+  // the scene (like the back arrow) never show up twice in the dimmed margins.
+  const w = W * scale, h = H * scale, e = 3;
+  if (ox > 0) {
+    g.drawImage(im, 0, 0, e, im.height, 0, oy, ox + 1, h);
+    g.drawImage(im, im.width - e, 0, e, im.height, ox + w - 1, oy, sw - ox - w + 1, h);
+  }
+  if (oy > 0) {
+    g.drawImage(im, 0, 0, im.width, e, 0, 0, sw, oy + 1);
+    g.drawImage(im, 0, im.height - e, im.width, e, 0, oy + h - 1, sw, sh - oy - h + 1);
+  }
+  g.fillStyle = 'rgba(40,24,30,.55)'; g.fillRect(0, 0, sw, sh);
+  g.drawImage(im, ox, oy, w, h);
   layers.name = name; layers.ready = true;
   return layerCanvas;
 }
 function go(scene, arg) { game.scene = scene; scene.enter && scene.enter(arg); }
 function frame() {
+  requestAnimationFrame(frame);
   const t = now();
   for (let i = anims.length - 1; i >= 0; i--) {
-    const a = anims[i], p = Math.min(1, (t - a.t0) / a.dur);
-    a.fn(a.e(p)); if (p >= 1) { anims.splice(i, 1); a.res(); }
+    const a = anims[i]; let p = Math.min(1, (t - a.t0) / a.dur);
+    try { a.fn(a.e(p)); } catch (err) { console.error('[tween]', err); p = 1; }
+    if (p >= 1) { anims.splice(i, 1); a.res(); }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#3a2530'; ctx.fillRect(0, 0, sw, sh);
@@ -173,7 +184,8 @@ function frame() {
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   hits = [];
-  if (s) s.draw(t);
+  // One bad frame must never stop the loop: log it, reset the canvas state, keep going.
+  try { if (s) s.draw(t); } catch (err) { console.error('[draw]', err); for (let i = 0; i < 12; i++) ctx.restore(); ctx.save(); ctx.globalAlpha = 1; }
   ctx.restore();
   if (toast && t < toast.until) {
     const fade = Math.min(1, (toast.until - t) / 300);
@@ -184,7 +196,6 @@ function frame() {
     text(toast.str, W / 2, 29, {size: 13, color: '#5c4034', align: 'center'});
     ctx.globalAlpha = 1;
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 

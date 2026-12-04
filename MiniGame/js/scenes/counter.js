@@ -79,7 +79,8 @@ module.exports = app => {
       const w = t[2] * .32 * scale, h = t[3] * .65 * scale;
       out.push({g, bag, index, cx: t[0] + x * t[2], cy: t[1] + y * t[3], w, h, angle, z: y, wrong: !C.fits(b, g)});
     }));
-    return out.sort((p, q) => p.z - q.z);
+    // wrong pieces always sit on top so they are easy to see and take back out
+    return out.sort((p, q) => Number(p.wrong) - Number(q.wrong) || p.z - q.z);
   }
   function drawParcel(a, t) {
     const sealed = a.stage === 'seal' || fx.sealing;
@@ -91,11 +92,16 @@ module.exports = app => {
     for (const q of piecePlaces(a)) {
       if (fx.flying && fx.flying.key === q.bag + '|' + q.index) continue;
       ctx.save(); ctx.translate(q.cx, q.cy);
+      if (q.wrong) {
+        const glow = .4 + Math.sin(t / 220) * .15;
+        ctx.fillStyle = 'rgba(226,84,84,' + glow + ')';
+        ctx.beginPath(); ctx.ellipse ? ctx.ellipse(0, 0, q.w * .42, q.h * .42, 0, 0, Math.PI * 2) : ctx.arc(0, 0, q.w * .42, 0, Math.PI * 2); ctx.fill();
+      }
       const wob = q.wrong ? Math.sin(t / 120) * 1.2 : 0;
       ctx.rotate((q.angle + wob * 3) * Math.PI / 180);
       E.fit(E.item(q.g), [-q.w / 2, -q.h / 2, q.w, q.h]);
       ctx.restore();
-      if (['shelf', 'pack'].includes(a.stage)) E.hit([q.cx - q.w / 2, q.cy - q.h / 2, q.w, q.h], () => returnPiece(q.bag, q.index), 0);
+      if (['shelf', 'pack'].includes(a.stage)) E.hit([q.cx - q.w / 2, q.cy - q.h / 2, q.w, q.h], () => returnPiece(q.bag, q.index), q.wrong ? 10 : 0);
     }
     ctx.restore();
   }
@@ -149,14 +155,27 @@ module.exports = app => {
     }
     if (['shelf', 'pack'].includes(a.stage)) bays.forEach((bay, i) => E.hit(L.bays[i], () => openBay(bay)));
   }
+  // Two closed crates sitting on the shelf, like the web version's "awaiting-crate".
+  function drawCrates(c) {
+    const w = c.x1 - c.x0, h = c.y1 - c.y0, pad = w * .08, slot = (w - pad * 2) / 2;
+    [[.62, 52, .82], [.48, 40, .7]].forEach(([fh, maxH, alpha], i) => {
+      const cw = Math.min(w * .34, 90), ch = Math.min(h * fh, maxH);
+      const x = c.x0 + pad + slot * i + (slot - cw) / 2, y = c.y1 - 2 - ch;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(93,62,42,.33)'; ctx.fillRect(x + 2, y + 2, cw, ch);
+      const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, '#c99a68'); g.addColorStop(1, '#b9875a');
+      ctx.fillStyle = g; ctx.fillRect(x, y, cw, ch);
+      ctx.fillStyle = '#e3b886'; ctx.fillRect(x, y, cw, 3);
+      ctx.fillStyle = '#94683f'; ctx.fillRect(x, y + ch - 3, cw, 3);
+      ctx.fillStyle = '#d9c08f'; ctx.fillRect(x + cw * .44, y, cw * .12, ch);
+      ctx.strokeStyle = '#7c5639'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+      ctx.globalAlpha = 1;
+    });
+  }
   function drawZoom(a, t) {
     const bay = app.local.zoomBay;
     E.draw(E.art('bay-' + bay + '.jpg'), 0, 0, E.W, 300);
-    for (const c of zoomCubbies[bay]) {
-      if (C.isStocked(a, c.kind)) continue;
-      const im = E.art('cubby-vacant');
-      if (im.ready) E.draw(im, c.x0, c.y1 - (c.x1 - c.x0) * im.height / im.width, c.x1 - c.x0, (c.x1 - c.x0) * im.height / im.width);
-    }
+    for (const c of zoomCubbies[bay]) if (!C.isStocked(a, c.kind)) drawCrates(c);
     const picking = a.stage === 'shelf' && a.bags.some(b => b.opened && b.pieces.length < b.quantity);
     for (const s of zoomSlots[bay]) {
       if (!C.isStocked(a, s.g.kind)) continue;
@@ -268,7 +287,9 @@ module.exports = app => {
     if (a.stage === 'drawn') return mid(L.bowl);
     if (a.stage !== 'shelf') return null;
     if (boxDone(a)) return mid(L.seal);
-    const open = a.bags.findIndex(b => b.pieces.length < b.quantity);
+    const wrong = piecePlaces(a).filter(q => q.wrong).pop();
+    if (wrong) return app.local.zoomBay ? mid(L.close) : [wrong.cx, wrong.cy];
+    const open = a.bags.findIndex(b => b.pieces.length - misfits(b) < b.quantity);
     if (open < 0) return mid(L.seal);
     const b = a.bags[open], bay = C.kinds[b.kind].drawer;
     if (app.local.zoomBay === bay) {
@@ -431,7 +452,7 @@ module.exports = app => {
   function sealSequence(force) {
     const a = A();
     if (!force && !boxDone(a)) {
-      const short = a.bags.reduce((s, b) => s + Math.max(0, b.quantity - b.pieces.length), 0);
+      const short = a.bags.reduce((s, b) => s + Math.max(0, b.quantity - b.pieces.length + misfits(b)), 0);
       const wrong = a.bags.reduce((s, b) => s + misfits(b), 0);
       const lines = [];
       if (short) lines.push('盒里还少 ' + short + ' 件。');
