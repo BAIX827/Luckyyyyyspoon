@@ -162,16 +162,18 @@ module.exports = app => {
   function drawCrates(c) {
     const w = c.x1 - c.x0, h = c.y1 - c.y0, pad = w * .08, slot = (w - pad * 2) / 2;
     [[.62, 52, .82], [.48, 40, .7]].forEach(([fh, maxH, alpha], i) => {
-      const cw = Math.min(w * .34, 90), ch = Math.min(h * fh, maxH);
+      const ch = Math.round(Math.min(h * fh, maxH)), cw = Math.round(Math.min(w * .34, 90, ch * 1.3));
       const x = c.x0 + pad + slot * i + (slot - cw) / 2, y = c.y1 - 2 - ch;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = 'rgba(93,62,42,.33)'; ctx.fillRect(x + 2, y + 2, cw, ch);
-      const g = ctx.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, '#c99a68'); g.addColorStop(1, '#b9875a');
-      ctx.fillStyle = g; ctx.fillRect(x, y, cw, ch);
-      ctx.fillStyle = '#e3b886'; ctx.fillRect(x, y, cw, 3);
-      ctx.fillStyle = '#94683f'; ctx.fillRect(x, y + ch - 3, cw, 3);
-      ctx.fillStyle = '#d9c08f'; ctx.fillRect(x + cw * .44, y, cw * .12, ch);
-      ctx.strokeStyle = '#7c5639'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+      // pixel-style cardboard: flat fills, a lid line, packing tape and a dark outline
+      const px = 2, lid = Math.max(px * 2, Math.round(ch * .22)), tape = Math.max(px * 2, Math.round(cw * .14));
+      ctx.fillStyle = '#c99a68'; ctx.fillRect(x, y, cw, ch);
+      ctx.fillStyle = '#d8ab78'; ctx.fillRect(x, y, cw, lid);
+      ctx.fillStyle = '#94683f'; ctx.fillRect(x, y + lid, cw, px); ctx.fillRect(x, y + ch - px * 2, cw, px * 2);
+      ctx.fillStyle = '#e8d3a6'; ctx.fillRect(x + (cw - tape) / 2, y, tape, lid + px * 3);
+      ctx.fillStyle = '#7c5639';
+      ctx.fillRect(x, y, cw, px); ctx.fillRect(x, y + ch - px, cw, px); ctx.fillRect(x, y, px, ch); ctx.fillRect(x + cw - px, y, px, ch);
       ctx.globalAlpha = 1;
     });
   }
