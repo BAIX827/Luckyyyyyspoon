@@ -37,7 +37,7 @@ window.LuckyFront = (() => {
     return `<section class="scene title-scene${opening ? ' opening-scene' : ''}">
       <div class="store-art" aria-hidden="true"></div>
       <div class="title-menu">
-        <h1><img src="assets/front/title.png" alt="幸运盲袋"></h1>
+        <h1>luckyspoon</h1>
         <nav class="start-menu" aria-label="开始游戏">
           ${button(action, arrow + label, 'start-game', level)}
           ${opening ? '' : button('book', icon('catalog',21) + '选择关卡', 'select-map')}

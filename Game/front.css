@@ -20,8 +20,11 @@
   position:absolute; left:max(1.9vw,env(safe-area-inset-left)); top:50%; transform:translateY(-50%);
   width:min(42vw,740px); display:grid; justify-items:center; row-gap:clamp(7px,2.4dvh,24px);
 }
-.title-menu h1 {width:100%; line-height:0; margin:0}
-.title-menu h1 img {width:100%; height:auto}
+.title-menu h1 {
+  margin:0; color:#ffe8a3; font:900 clamp(30px,6vw,100px)/1.12 var(--pixel-font);
+  letter-spacing:-.045em; -webkit-text-stroke:.055em #683647; paint-order:stroke fill;
+  text-shadow:0 .075em #b86063,0 .12em #683647;
+}
 .start-menu {display:grid; justify-items:stretch; width:65%; min-width:158px; gap:clamp(7px,1.7dvh,15px)}
 .start-game,.select-map,.take-ticket,.hud-button,.walk {
   display:inline-flex; gap:.6em; align-items:center; justify-content:center;

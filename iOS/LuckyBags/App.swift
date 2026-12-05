@@ -240,6 +240,10 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
         let paper = UIColor(red: 1, green: 0.96, blue: 0.87, alpha: 1)
         view.backgroundColor = paper
         let config = WKWebViewConfiguration()
+        let language = Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true ? "zh-Hans" : "en"
+        config.userContentController.addUserScript(WKUserScript(
+            source: "window.luckyAppLanguage = '\(language)';",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "lucky")
         config.mediaTypesRequiringUserActionForPlayback = []
         adBar.backgroundColor = paper
@@ -326,7 +330,8 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
     private func loadGame() {
         guard let start = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Game") else {
             let label = UILabel(frame: view.bounds.insetBy(dx: 24, dy: 0))
-            label.text = "游戏资源未完整安装。"
+            label.text = Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true
+                ? "游戏资源未完整安装。" : "Game files are missing. Please reinstall luckyspoon."
             label.textAlignment = .center
             view.addSubview(label)
             return

@@ -17,3 +17,10 @@
 - **浏览器预览：** python http.server 读不了 iCloud 文件夹，要复制到 iCloud 外面再起服务。
 - **iOS 编译检查（2026-12-04）：** 先 `rsync -a --delete --exclude .git` 到 `~/luckybags-build` 再在 `iOS/` 里 xcodebuild（scheme `LuckyBags`、`LuckyBagsCN`，模拟器 Debug，`CODE_SIGNING_ALLOWED=NO`），改好的文件写回 iCloud。SPM 锁在 GoogleMobileAds 13.13.0 / UMP 3.1.0。GMA 13 里不带参数的 `MobileAds.shared.start()` 是 async 版本，非 async 上下文要写 `start(completionHandler: nil)`。
 - **TestFlight 上传（2026-12-05）：** 外区版 LuckyBags 在 `~/luckybags-build/iOS` 里 archive（Release, generic/platform=iOS, -allowProvisioningUpdates）后 `xcodebuild -exportArchive -exportOptionsPlist TestFlightExport.plist` 直接传 App Store Connect，命令行能用。build 号由 Apple 自动 +1（12-05 传的是 1.0 (12)），本地 archive 里还是 1；实际 build 号查 `$TMPDIR/LuckyBags_*.xcdistributionlogs` 里的 `cfBundleVersion`。GoogleMobileAds/UMP 缺 dSYM 的 warning 可以忽略。
+
+- **微信小游戏发布与广告（2026-12-05 核对）：** 国区微信工程在 `MiniGame/`，当前仓库配置为游客 AppID（`touristappid`），上传前核对开发者工具里选用的正式小游戏 AppID。微信版尚未接广告。广告位由该小游戏后台的「流量主」创建，开通资格以账号当日页面为准。流程参考[腾讯广告小游戏流量主指南](https://training.tencentads.com/uploads/202406/p3QdnttL_FhMfKa.pdf)。
+
+- **App Store Connect 首次内购（2026-12-05）：** 《幸运盲袋》iOS 1.0 已选 build 13。Full Game（`com.luckybags.pixelshop.fullgame`）已保存「解锁完整版」审核截屏，并已加入 iOS 审核草稿。当前界面从内购详情点「添加以供审核」，再从版本页点「添加以供审核」并选择同一草稿；两项都在草稿中后才可正式提交。此次版本校验仍缺审核联系信息、版本版权、内容版权声明、主要类别、年龄分级、澳大利亚英语描述／关键词／技术支持网址，以及 13 英寸 iPad 和带灵动岛的中等显示屏 iPhone 商店截屏。iOS 1.0 尚未加入草稿。参见[Apple 首次内购流程](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/)。
+
+- **luckyspoon 改名和双语（2026-12-06）**：商店名、两个 iOS target 的桌面显示名及游戏首页统一为小写 luckyspoon。iOS 使用应用语言偏好，支持英语和简体中文，语言仅作用于显示文字，存档键和商品 ID 保持稳定。英文文案在 `Game/english.js`，语言选择和界面本地化在 `Game/language.js`。新图标在 `iOS/LuckyBags/Assets.xcassets/AppIcon.appiconset/AppIcon.png`。
+- **商店资料（2026-12-06）**：审核联系人已填，游戏免登录，版权署名为 2026 Yaxi Bai。[技术支持](https://baricyx.github.io/mix-bureau-support/lucky-bags/)已上线；澳洲英语版本页已保存描述、关键词，已上传两张 iPhone 中等显示屏截屏与一张 iPad 13 英寸截屏。年龄问卷已按含广告的单机游戏填写，计算分级 4+。Release 构建 1.0 (14) 已上传。iPhone 18 Pro 和 iPad Pro 13 英寸均已用实际 App 验证英语首页、关卡地图与切回简体中文的首页。
