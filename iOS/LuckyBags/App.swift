@@ -2,6 +2,7 @@ import StoreKit
 import UIKit
 import WebKit
 #if canImport(GoogleMobileAds)
+import AppTrackingTransparency
 import GoogleMobileAds
 import UserMessagingPlatform
 #endif
@@ -359,6 +360,10 @@ final class TopBanner: NSObject, BannerViewDelegate {
         ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { [weak self] _ in
             Task { @MainActor in
                 try? await ConsentForm.loadAndPresentIfRequired(from: host)
+                // 苹果「允许跟踪」窗只问一次；选不允许也照样放广告（非个性化）。
+                if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                    _ = await ATTrackingManager.requestTrackingAuthorization()
+                }
                 guard let self else { return }
                 self.starting = false
                 guard ConsentInformation.shared.canRequestAds, !self.removed else { return }
