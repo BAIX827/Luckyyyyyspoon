@@ -16,3 +16,4 @@
 - **必须检查的尺寸：** 手机（包括 SE 667×375 横屏）和 iPad 横屏都要看有没有裁切、重叠。
 - **浏览器预览：** python http.server 读不了 iCloud 文件夹，要复制到 iCloud 外面再起服务。
 - **iOS 编译检查（2026-12-04）：** 先 `rsync -a --delete --exclude .git` 到 `~/luckybags-build` 再在 `iOS/` 里 xcodebuild（scheme `LuckyBags`、`LuckyBagsCN`，模拟器 Debug，`CODE_SIGNING_ALLOWED=NO`），改好的文件写回 iCloud。SPM 锁在 GoogleMobileAds 13.13.0 / UMP 3.1.0。GMA 13 里不带参数的 `MobileAds.shared.start()` 是 async 版本，非 async 上下文要写 `start(completionHandler: nil)`。
+- **TestFlight 上传（2026-12-05）：** 外区版 LuckyBags 在 `~/luckybags-build/iOS` 里 archive（Release, generic/platform=iOS, -allowProvisioningUpdates）后 `xcodebuild -exportArchive -exportOptionsPlist TestFlightExport.plist` 直接传 App Store Connect，命令行能用。build 号由 Apple 自动 +1（12-05 传的是 1.0 (12)），本地 archive 里还是 1；实际 build 号查 `$TMPDIR/LuckyBags_*.xcdistributionlogs` 里的 `cfBundleVersion`。GoogleMobileAds/UMP 缺 dSYM 的 warning 可以忽略。
