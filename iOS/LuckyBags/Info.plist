@@ -20,8 +20,8 @@
 <string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string>
 </array>
 <key>UIUserInterfaceStyle</key><string>Light</string>
-<!-- AdMob：现在是 Google 测试 App ID，老大的 App ID 到了再换 -->
-<key>GADApplicationIdentifier</key><string>ca-app-pub-3940256099942544~1458002511</string>
+<!-- AdMob 正式 App ID（12/05 老大发） -->
+<key>GADApplicationIdentifier</key><string>ca-app-pub-4312178955758789~9153173423</string>
 <key>SKAdNetworkItems</key><array>
 <dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
 <dict><key>SKAdNetworkIdentifier</key><string>4fzdc2evr5.skadnetwork</string></dict>

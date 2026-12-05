@@ -22,7 +22,7 @@ Xcode 里切 Scheme：`LuckyBags` 打外区包，`LuckyBagsCN` 打国区包。�
 
 ## 待换成正式值
 
-- `iOS/LuckyBags/Info.plist` 的 `GADApplicationIdentifier`：现在是 Google 测试 App ID。
+- `iOS/LuckyBags/Info.plist` 的 `GADApplicationIdentifier`：12/05 已换成正式 App ID。
 - `App.swift` 里 `TopBanner.unitID`：现在是 Google 测试横幅单元。
 
 实际截图：真机装上后补。
