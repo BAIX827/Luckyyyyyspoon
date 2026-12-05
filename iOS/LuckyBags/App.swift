@@ -110,6 +110,9 @@ final class StoreBridge: NSObject, WKScriptMessageHandlerWithReply {
     let fullGame = FullGameStore()
     /// Called after a purchase or restore that unlocks the full game, so the ad bar can go away.
     var onUnlocked: (() -> Void)?
+    /// 欧盟等地区：设置页「隐私选项」。外区版由 GameController 接上 Google UMP；买断版恒为不需要。
+    var privacyRequired: () -> Bool = { false }
+    var openPrivacy: (() -> Void)?
     private func saveURL(_ slot: String = "current") throws -> URL {
         let base = try FileManager.default.url(for: .applicationSupportDirectory,
                                                 in: .userDomainMask, appropriateFor: nil, create: true)
@@ -142,6 +145,15 @@ final class StoreBridge: NSObject, WKScriptMessageHandlerWithReply {
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.isFileURL == true,
               let body = message.body as? [String: Any], let operation = body["op"] as? String else {
             replyHandler(nil, "Invalid request")
+            return
+        }
+        if operation == "privacy-status" {
+            replyHandler(privacyRequired() ? "required" : "none", nil)
+            return
+        }
+        if operation == "privacy-open" {
+            openPrivacy?()
+            replyHandler("ok", nil)
             return
         }
         if operation.hasPrefix("store-") || operation == "purchase" || operation == "restore" {
@@ -274,6 +286,13 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
             self?.refreshAds()
         }
         bridge.onUnlocked = { [weak self] in self?.refreshAds() }
+        #if canImport(GoogleMobileAds)
+        bridge.privacyRequired = { ConsentInformation.shared.privacyOptionsRequirementStatus == .required }
+        bridge.openPrivacy = { [weak self] in
+            guard let self else { return }
+            Task { @MainActor in try? await ConsentForm.presentPrivacyOptionsForm(from: self) }
+        }
+        #endif
         loadGame()
     }
 
@@ -298,6 +317,11 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
     }
 
     fileprivate var adBarView: UIView { adBar }
+
+    /// 同意信息更新后让网页重新问一次要不要显示「隐私选项」。
+    fileprivate func notifyPrivacyChanged() {
+        webView.evaluateJavaScript("dispatchEvent(new Event('lucky-privacy'))")
+    }
 
     private func loadGame() {
         guard let start = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Game") else {
@@ -364,6 +388,7 @@ final class TopBanner: NSObject, BannerViewDelegate {
                 if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
                     _ = await ATTrackingManager.requestTrackingAuthorization()
                 }
+                host.notifyPrivacyChanged()
                 guard let self else { return }
                 self.starting = false
                 guard ConsentInformation.shared.canRequestAds, !self.removed else { return }

@@ -26,3 +26,9 @@ Xcode 里切 Scheme：`LuckyBags` 打外区包，`LuckyBagsCN` 打国区包。�
 - `App.swift` 里 `TopBanner.unitID`：12/05 已换正式横幅单元；Debug 包（Xcode 直接装机）仍用 Google 测试广告，防止误点被封号。
 
 实际截图：真机装上后补。
+
+## 隐私选项（12/05 老大选甲）
+
+- 设置页「怎么玩」「重看开场」下面加同款按钮「隐私选项」，点开是 Google 的同意设置窗。
+- 只有需要的地区（欧盟/英国/瑞士，UMP 判定 `privacyOptionsRequirementStatus == .required`）显示；其他地区、网页版、国区买断版都不显示。
+- 设计图：`docs/drafts/2026-12-03-广告条/隐私选项-甲乙.jpg`。

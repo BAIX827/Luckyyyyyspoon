@@ -88,6 +88,14 @@ window.LuckyPlatform = (() => {
     if(result==='owned')fullGame=true;
     return result;
   }
+  // 欧盟等地区的广告同意入口（Google UMP）。只有 iOS 外区版需要时才显示「隐私选项」。
+  let privacyNeeded=false;
+  async function refreshPrivacy(){
+    if(!bridge)return false;
+    try{privacyNeeded=(await bridge.postMessage({op:'privacy-status'}))==='required';}catch{}
+    return privacyNeeded;
+  }
+  function openPrivacy(){bridge?.postMessage({op:'privacy-open'}).catch(()=>{});}
   function didRecover(){const result=recovered;recovered=false;return result;}
   function syncMusic(on) {
     musicWanted=on;
@@ -109,5 +117,6 @@ window.LuckyPlatform = (() => {
     }
   }
   return {read,write,didRecover,unlock,play,syncMusic,key,refreshStore,price,
-    purchase:()=>storeAction('purchase'),restore:()=>storeAction('restore'),fullGame:()=>fullGame};
+    purchase:()=>storeAction('purchase'),restore:()=>storeAction('restore'),fullGame:()=>fullGame,
+    refreshPrivacy,openPrivacy,privacyOptions:()=>privacyNeeded};
 })();

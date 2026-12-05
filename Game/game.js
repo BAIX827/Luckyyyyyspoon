@@ -337,6 +337,7 @@
       case 'pause':modal('pause');return;
       case 'help':modal('help');return;
       case 'replay':startIntro(true);return;
+      case 'privacy':P.openPrivacy();return;
       case 'setting':await change('setting',{key:val,value:!state.settings[val]});return;
       case 'discard-prompt':modal('discard');return;
       case 'discard':if(await change('discard',null,false)){if(a.level){local.chapter=Math.floor((a.level-1)/10);go('book');}else request();}return;
@@ -623,6 +624,8 @@
   async function boot(){
     window.addEventListener('lucky-store',()=>P.refreshStore().then(()=>{if(P.fullGame()&&local.modals.at(-1)==='unlock')local.modals.pop();if(state)render(true);}));
     await P.refreshStore();
+    const privacy=()=>P.refreshPrivacy().then(()=>{if(state)render(true);});
+    privacy();window.addEventListener('lucky-privacy',privacy);
     try {state=await P.read();if(state.seenIntro)go('home');else startIntro();if(P.didRecover())note('已恢复上一次保存的进度。');}
     catch(error){const reason=error.message==='invalid-save'?'存档内容损坏，当前进度和备份均已保留。':'本机存储暂时无法访问，请稍后重试。';root.innerHTML='<section class="screen failure"><h1>暂时读不到存档</h1><p>'+reason+'</p><button class="btn primary" id="retry">重新读取</button></section>';root.querySelector('#retry').onclick=boot;}
   }
