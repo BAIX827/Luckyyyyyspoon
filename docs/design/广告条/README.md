@@ -20,9 +20,9 @@ Xcode 里切 Scheme：`LuckyBags` 打外区包，`LuckyBagsCN` 打国区包。�
 - 欧盟/英国等地区先弹 Google 的同意窗（UMP），其他地区直接放广告。不弹苹果的「允许跟踪」窗。
 - 只有横幅，不放插屏、开屏、激励视频。
 
-## 待换成正式值
+## AdMob ID
 
 - `iOS/LuckyBags/Info.plist` 的 `GADApplicationIdentifier`：12/05 已换成正式 App ID。
-- `App.swift` 里 `TopBanner.unitID`：现在是 Google 测试横幅单元。
+- `App.swift` 里 `TopBanner.unitID`：12/05 已换正式横幅单元；Debug 包（Xcode 直接装机）仍用 Google 测试广告，防止误点被封号。
 
 实际截图：真机装上后补。

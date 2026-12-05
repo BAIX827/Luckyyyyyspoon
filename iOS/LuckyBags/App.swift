@@ -338,8 +338,12 @@ final class GameController: UIViewController, WKNavigationDelegate, UIScrollView
 /// AdMob 顶部横幅。外区版用；买断版（PAID_EDITION）不链接 GoogleMobileAds，这段不会编译进去。
 @MainActor
 final class TopBanner: NSObject, BannerViewDelegate {
-    /// 现在是 Google 官方测试广告单元。老大的 AdMob 广告单元 ID 到了以后换成真的（Info.plist 的 GADApplicationIdentifier 也一起换）。
+    /// Xcode 直接装到手机（Debug）用 Google 测试广告，避免自己点到真广告被封号；Archive 上传（Release）用正式单元。
+    #if DEBUG
     static let unitID = "ca-app-pub-3940256099942544/2435281174"
+    #else
+    static let unitID = "ca-app-pub-4312178955758789/7512788696"
+    #endif
     private weak var host: GameController?
     private var banner: BannerView?
     private var starting = false
