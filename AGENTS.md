@@ -24,3 +24,5 @@
 
 - **luckyspoon 改名和双语（2026-12-06）**：商店名、两个 iOS target 的桌面显示名及游戏首页统一为小写 luckyspoon。iOS 使用应用语言偏好，支持英语和简体中文，语言仅作用于显示文字，存档键和商品 ID 保持稳定。英文文案在 `Game/english.js`，语言选择和界面本地化在 `Game/language.js`。新图标在 `iOS/LuckyBags/Assets.xcassets/AppIcon.appiconset/AppIcon.png`。
 - **商店资料（2026-12-06）**：审核联系人已填，游戏免登录，版权署名为 2026 Yaxi Bai。[技术支持](https://baricyx.github.io/mix-bureau-support/lucky-bags/)已上线；澳洲英语版本页已保存描述、关键词，已上传两张 iPhone 中等显示屏截屏与一张 iPad 13 英寸截屏。年龄问卷已按含广告的单机游戏填写，计算分级 4+。Release 构建 1.0 (14) 已上传。iPhone 18 Pro 和 iPad Pro 13 英寸均已用实际 App 验证英语首页、关卡地图与切回简体中文的首页。
+- **2026-12-07 核对**：1.0 (15) 已于 12 月 6 日 00:23 上传成功，修复英文小票窄屏颜色名和 scoop 单复数。38 项测试通过，667×375 中英文接单、舀珠、倒珠已实测。商店截屏留在 docs/app-store/en-AU/。Apple 登录已过期，恢复后核对构建 15 处理状态、版本页选用的构建、内容版权及 Full Game 同一审核草稿。上次版本页显示构建 13。
+- **去 AI 味定稿（2026-12-28）**：11 处界面写法见 `docs/design/去AI味/README.md`，以后改界面照着来。小游戏烘焙固定用中文（`bake.cjs` 里 locale zh-CN），`shim.html` 复制进 `MiniGame/` 后能在电脑上点完整单，点完删掉。
