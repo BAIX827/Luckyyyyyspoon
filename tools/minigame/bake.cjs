@@ -10,7 +10,7 @@ const W=844,H=390,DPR=3;
 const layout={W,H,DPR};
 (async()=>{
   const browser=await chromium.launch();
-  const page=await browser.newPage({viewport:{width:W,height:H},deviceScaleFactor:DPR});
+  const page=await browser.newPage({viewport:{width:W,height:H},deviceScaleFactor:DPR,locale:'zh-CN'});
   page.on('pageerror',e=>console.log('page error',e.message));
   async function load(save){
     await page.goto('about:blank');

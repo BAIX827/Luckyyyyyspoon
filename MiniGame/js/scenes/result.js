@@ -19,7 +19,6 @@ module.exports = app => {
       // the letter
       E.label(level ? C.levelName(level.id) : '来信', R.head);
       E.label('#' + String(o.id).padStart(3, '0') + (o.mode === 'scoop' ? ' · ' + o.scoopTarget + ' 勺' : ''), R.no, {align: 'right'});
-      E.label(o.customer + '的回信', R.title);
       const voice = '“' + T.customerReply(o, level) + T.giftReply(o.gifts || []) + '”';
       E.measure('', R.voice.size);
       const lines = E.wrap(voice, R.voice.r[2]);

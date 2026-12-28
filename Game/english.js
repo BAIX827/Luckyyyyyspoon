@@ -536,5 +536,13 @@ window.LuckyEnglish = {
   "写完最后一笔，笔杆里还看得见一小截墨。": "After the last stroke I could still see a little ink in the barrel.",
   "我把第一盒和这一盒摆在一起，翻开本子，那张色票还在。": "I put this box beside the first one. The colour swatch is still in my notebook.",
   "暂时连不上 App Store，请稍后再试。": "Couldn't reach the App Store. Please try again later.",
-  "正在连接 App Store…": "Connecting to the App Store…"
+  "正在连接 App Store…": "Connecting to the App Store…",
+  "少一勺": "One scoop fewer",
+  "多一勺": "One scoop more",
+  "第 2–10 章 · 90 关": "Chapters 2–10 · 90 levels",
+  "去掉顶部广告": "No ads",
+  "一次买断": "One-time purchase",
+  "照珠子取货": "Pick by bead",
+  "贴封签寄出": "Seal and send",
+  "未收藏": "not collected yet"
 };

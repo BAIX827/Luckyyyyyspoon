@@ -21,11 +21,10 @@ module.exports = app => {
       E.label('满勺', R.scoopsUnit);
       // dashed divider between the spoon count and the colour
       ctx.strokeStyle = '#d3bfa2'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(667, 134); ctx.lineTo(667, 214); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(667, R.like.r[1] + 1); ctx.lineTo(667, R.themeName.r[1] + R.themeName.r[3] - 1); ctx.stroke(); ctx.setLineDash([]);
       E.label('喜欢', R.like);
       icons.drawIcon(ctx, level.theme, R.themeIcon[0], R.themeIcon[1], R.themeIcon[2]);
       E.label(theme.name, R.themeName, {align: 'center'});
-      E.label('“帮我装得满满的。”', R.greeting);
       E.sprite('btn-accept', R.accept, 4);
       ctx.restore();
       E.hit(R.accept, () => {

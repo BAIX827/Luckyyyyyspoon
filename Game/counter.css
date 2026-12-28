@@ -61,9 +61,8 @@
 .scoop-station .scoop-prop>.physical-prop {max-width:170px}
 .bead-rules {display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:auto}
 .bead-rule {display:flex; align-items:center; gap:8px; min-height:48px; border-bottom:1px dashed #c4aa83; font-size:.85em}
-.bead-rule>.counter-item {width:35px;height:35px;object-fit:contain}.bead-rule b{margin-left:auto}
-.scoop-options {display:flex; gap:8px}.scoop-options button {min-height:44px; flex:1; border:2px solid #a28364; background:#f6e6bf; font-weight:800}
-.scoop-options button[aria-pressed="true"] {background:#d1dfb5; border-color:#536e52}
+.bead-rule>.counter-item {width:35px;height:35px;object-fit:contain}.bead-rule b{margin-left:2px}
+.bead-rules {column-gap:28px}
 #game:has(> .counter-scene),#game:has(> .shop-front){width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
 .counter-scene,.shop-front{
   --edge:#694837;--parchment:#fff2d4;--leaf:#c4d7a8;--plank:#bc8760;
@@ -406,7 +405,6 @@
 .order-color small {font-size:12px; color:#8b7057}
 .order-color>.icon {width:36px; height:36px}
 .order-color b {font-size:clamp(14px,1.45vw,20px)}
-.scoop-order-letter .order-greeting {margin:0; padding:4px 0 13px; text-align:center; color:#8b6954; font-size:clamp(13px,1.2vw,17px)}
 .scoop-order-letter .letter-foot {padding-top:12px; border-top:2px dotted #ceb591}
 .scoop-order-letter .letter-foot .primary {width:100%; border:2px solid #694044; border-radius:0; background:#ffd082; color:#633c43; box-shadow:inset 0 3px #ffedb8,inset 0 -3px #e9a75b,0 3px #8f5b4a; font-weight:800; min-height:46px}
 .scoop-order-letter .scoop-options,.scoop-order-letter .wish-stamps {margin-bottom:8px}
@@ -438,7 +436,6 @@
   .scoop-order-letter {width:300px; padding:0 16px 12px}
   .order-stub {margin-inline:-16px; padding:9px 14px}
   .order-specification {padding:12px 0 8px}
-  .scoop-order-letter .order-greeting {padding-bottom:8px}
   .scoop-order-letter .letter-foot {padding-top:8px}
   .scoop-ticket {padding:6px 8px; gap:3px}
   .scoop-ticket-foot .bead-legend-link {min-height:28px}
@@ -637,3 +634,29 @@
 @media (max-height:500px){.scroll{padding-bottom:12px}}
 @media (max-height:500px){.album-card>.parcel{width:min(100%,34dvh)}}
 .album-card small span{white-space:nowrap;display:inline-block}
+
+/* Custom order: the count and the colour are picked on the slip itself. */
+.order-scoops:has(.scoop-step){gap:8px}.order-scoops:has(.scoop-step)>.icon{width:40px;height:40px}
+.scoop-step{flex:none;width:34px;height:34px;min-height:34px;padding:0;border:2px solid #8f6f58;border-radius:3px;background:#fff6df;color:#5b3a2e;font-size:20px;line-height:1;box-shadow:0 2px #c9a98a}
+.scoop-step:disabled{opacity:.35;box-shadow:none}
+.order-color .wish-stamps{display:grid;grid-template-columns:repeat(3,30px);gap:4px;margin:2px 0}
+.order-color .wish-stamp{width:30px;height:30px;min-height:30px;flex:none}
+.order-color .wish-stamp .icon{width:20px;height:20px}
+@media(pointer:coarse){.order-color .wish-stamp,.scoop-step{width:38px;height:38px}.order-color .wish-stamps{grid-template-columns:repeat(3,38px)}}
+/* Shortage: the missing goods, drawn, each with how many are short. */
+.shortage-goods{display:grid;grid-template-columns:repeat(auto-fit,64px);justify-content:center;gap:8px;max-height:38vh;overflow:auto;padding:4px 0 10px}
+.shortage-item{display:grid;justify-items:center;gap:2px;padding:6px 0 4px;background:#fff3d9;border:2px dashed #d9b99b;border-radius:4px}
+.shortage-item .goods{width:38px;height:38px;object-fit:contain}
+.shortage-item b{color:#c2414f;font-size:13px}.shortage-item small{color:#8a5a2d;font-size:12px}
+.veil .dialog-body>.text-btn{align-self:center;min-height:40px;background:none;border:0;box-shadow:none;color:#8a6a58;font-size:14px;font-weight:400}
+/* How to play: three drawn steps. */
+.guide-steps{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin:6px 0 12px;padding:0;list-style:none}
+.guide-steps li{display:grid;justify-items:center;gap:7px;width:110px;position:relative}
+.guide-steps li+li::before{content:'›';position:absolute;left:-10px;top:32px;color:#b8977d;font-size:20px}
+.guide-steps .step-art{width:104px;height:84px;display:flex;align-items:center;justify-content:center;gap:1px;background:#fff3d9;border-radius:4px}
+.guide-steps .step-art img{max-height:70px;max-width:96px}.guide-steps .step-art .pixel{width:32px;height:32px;object-fit:contain}
+.guide-steps b{font-size:14px;color:#5b3a2e;font-weight:400}
+/* Unlock: the nine streets that open, then the three facts. */
+.unlock-chapters{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.unlock-chapters i{aspect-ratio:1;background-size:cover;background-position:center;border:2px solid #e6cdb2;border-radius:2px;image-rendering:pixelated}
+.dialog .unlock-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:4px 2px 8px;color:#5b3a2e;font-size:13px}

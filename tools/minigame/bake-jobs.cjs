@@ -22,10 +22,9 @@ module.exports=[
       level:await T('.order-stub h1'),
       spoon:await rect('.order-scoops img'),scoops:await T('.order-scoops b'),scoopsUnit:await T('.order-scoops small'),
       like:await T('.order-color small'),themeIcon:await rect('.order-color img'),themeName:await T('.order-color b'),
-      greeting:await T('.order-greeting'),
     };
     await sprite('btn-accept','[data-act="accept-level"]',{pad:4});
-    await hide('.order-stub > *, .order-specification *, .order-greeting, .letter-foot');
+    await hide('.order-stub > *, .order-specification *, .letter-foot');
     await shot('request-ch1');
   },
 ];
@@ -145,7 +144,7 @@ module.exports.push(
     R.back=await rect('[data-act="home"]');
     R.photo=await rect('.delivery-photo');
     R.paper=await rect('.reply-paper');
-    R.head=await T('.letter-head span');R.no=await T('.letter-head small');R.title=await T('.reply-paper h1');
+    R.head=await T('.letter-head span');R.no=await T('.letter-head small');
     R.voice=await T('.customer-voice');R.sign=await T('.letter-signature');
     R.stars=(await page.$$eval('.order-stars i',els=>els.map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {r:[r.x,r.y,r.width,r.height],size:parseFloat(c.fontSize),color:c.color};})));
     R.till=await rect('.receipt-till');R.tillText=await text('.receipt-till b, .receipt-till small');R.tillIcon=await rect('.receipt-till img');

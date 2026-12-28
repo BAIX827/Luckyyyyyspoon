@@ -48,7 +48,7 @@ window.LuckyFront = (() => {
         <nav class="shop-entries" id="shop-entries" aria-label="店务" hidden>
           ${entry('album','album','订单册')}${entry('catalog','bag','小物图鉴')}
           ${state.active || finished ? '' : entry('new-order','shell','随心接单')}
-          ${entry('showroom','star','柜台陈列 · ' + C.balance(state))}${entry('settings','gear','设置')}
+          ${button('showroom', icon('star',19) + '柜台陈列' + `<span class="coin-balance">${icon('star',13)}${C.balance(state)}</span>`, 'shop-entry', '', `aria-label="柜台陈列，星币 ${C.balance(state)}"`)}${entry('settings','gear','设置')}
         </nav>
       </div>`}
     </section>`;

@@ -339,6 +339,7 @@
       case 'replay':startIntro(true);return;
       case 'privacy':P.openPrivacy();return;
       case 'setting':await change('setting',{key:val,value:!state.settings[val]});return;
+      case 'motion':if(['system','on','off'].includes(val)&&state.settings.motion!==val)await change('setting',{key:'motion',value:val});return;
       case 'discard-prompt':modal('discard');return;
       case 'discard':if(await change('discard',null,false)){if(a.level){local.chapter=Math.floor((a.level-1)/10);go('book');}else request();}return;
       case 'pick':if(await change('pick',n))sound('tick');return;
@@ -448,7 +449,6 @@
     if(ignoreStockClick && event.detail){ignoreStockClick=false;return;}
     P.unlock();const {act:name,val}=el.dataset;queue(()=>act(name,val));
   });
-  root.addEventListener('change',e=>{if(e.target.id==='motion')queue(()=>change('setting',{key:'motion',value:e.target.value}));});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&LuckyFront.closeMenu(root)){
       root.querySelector('[data-act="shop-menu"]')?.focus();return;
