@@ -537,6 +537,7 @@ window.LuckyEnglish = {
   "我把第一盒和这一盒摆在一起，翻开本子，那张色票还在。": "I put this box beside the first one. The colour swatch is still in my notebook.",
   "暂时连不上 App Store，请稍后再试。": "Couldn't reach the App Store. Please try again later.",
   "正在连接 App Store…": "Connecting to the App Store…",
+  "自动": "Auto",
   "少一勺": "One scoop fewer",
   "多一勺": "One scoop more",
   "第 2–10 章 · 90 关": "Chapters 2–10 · 90 levels",

@@ -62,7 +62,7 @@
 .bead-rules {display:grid; grid-template-columns:1fr 1fr; gap:10px; overflow:auto}
 .bead-rule {display:flex; align-items:center; gap:8px; min-height:48px; border-bottom:1px dashed #c4aa83; font-size:.85em}
 .bead-rule>.counter-item {width:35px;height:35px;object-fit:contain}.bead-rule b{margin-left:2px}
-.bead-rules {column-gap:28px}
+.bead-rules {column-gap:24px}.bead-rule>:not(b) {flex:none}.bead-rule b {min-width:0}
 #game:has(> .counter-scene),#game:has(> .shop-front){width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
 .counter-scene,.shop-front{
   --edge:#694837;--parchment:#fff2d4;--leaf:#c4d7a8;--plank:#bc8760;
@@ -407,7 +407,6 @@
 .order-color b {font-size:clamp(14px,1.45vw,20px)}
 .scoop-order-letter .letter-foot {padding-top:12px; border-top:2px dotted #ceb591}
 .scoop-order-letter .letter-foot .primary {width:100%; border:2px solid #694044; border-radius:0; background:#ffd082; color:#633c43; box-shadow:inset 0 3px #ffedb8,inset 0 -3px #e9a75b,0 3px #8f5b4a; font-weight:800; min-height:46px}
-.scoop-order-letter .scoop-options,.scoop-order-letter .wish-stamps {margin-bottom:8px}
 .scoop-ticket {padding:9px 11px; gap:6px; background:#fff5df; border-color:#805d48; border-radius:0; transform:rotate(-1deg); box-shadow:inset 0 0 0 2px #f1d8b1,2px 3px #d1a77b,3px 5px #75523f}
 .counter-scene .counter-note:has(.scoop-ticket) {align-self:end}
 .scoop-ticket .slip-head {border-bottom:1px dashed #c5a781; padding-bottom:5px}
@@ -627,7 +626,7 @@
 @media (max-height:440px){.veil .dialog-pause{gap:7px;padding-top:18px}.veil .dialog-body>.pause-resume{min-height:46px}.pause-row .btn{min-height:40px}}
 /* Settings fit one landscape screen: switches in two columns, the two errands side by side. */
 @media (orientation:landscape){
-  .scroll.settings{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-content:start}
+  .scroll.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start}
   .scroll.settings .setting-row{min-height:48px;margin-bottom:6px}
   .scroll.settings>.btn{margin:10px 0 0;min-height:44px}
 }
@@ -636,13 +635,14 @@
 .album-card small span{white-space:nowrap;display:inline-block}
 
 /* Custom order: the count and the colour are picked on the slip itself. */
-.order-scoops:has(.scoop-step){gap:8px}.order-scoops:has(.scoop-step)>.icon{width:40px;height:40px}
-.scoop-step{flex:none;width:34px;height:34px;min-height:34px;padding:0;border:2px solid #8f6f58;border-radius:3px;background:#fff6df;color:#5b3a2e;font-size:20px;line-height:1;box-shadow:0 2px #c9a98a}
+.order-specification.custom{grid-template-columns:minmax(0,1fr) auto;padding:14px 0 10px;gap:10px}
+.custom .order-scoops{flex-wrap:wrap}
+.custom .order-scoops>.icon{width:36px;height:36px}
+.scoop-steps{flex-basis:100%;display:flex;justify-content:center;gap:8px;margin-top:6px}
+.scoop-step{width:44px;height:44px;padding:0;border:2px solid #8f6f58;border-radius:3px;background:#fff6df;color:#5b3a2e;font-size:22px;line-height:1;box-shadow:0 2px #c9a98a}
 .scoop-step:disabled{opacity:.35;box-shadow:none}
-.order-color .wish-stamps{display:grid;grid-template-columns:repeat(3,30px);gap:4px;margin:2px 0}
-.order-color .wish-stamp{width:30px;height:30px;min-height:30px;flex:none}
-.order-color .wish-stamp .icon{width:20px;height:20px}
-@media(pointer:coarse){.order-color .wish-stamp,.scoop-step{width:38px;height:38px}.order-color .wish-stamps{grid-template-columns:repeat(3,38px)}}
+.custom .order-color{padding-left:10px}
+.scoop-order-letter .order-color .wish-stamps{display:grid;grid-template-columns:repeat(3,44px);gap:3px;margin:0}
 /* Shortage: the missing goods, drawn, each with how many are short. */
 .shortage-goods{display:grid;grid-template-columns:repeat(auto-fit,64px);justify-content:center;gap:8px;max-height:38vh;overflow:auto;padding:4px 0 10px}
 .shortage-item{display:grid;justify-items:center;gap:2px;padding:6px 0 4px;background:#fff3d9;border:2px dashed #d9b99b;border-radius:4px}
@@ -660,3 +660,11 @@
 .unlock-chapters{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
 .unlock-chapters i{aspect-ratio:1;background-size:cover;background-position:center;border:2px solid #e6cdb2;border-radius:2px;image-rendering:pixelated}
 .dialog .unlock-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:4px 2px 8px;color:#5b3a2e;font-size:13px}
+/* The letter opens straight with the customer's words, so give them air below the stub. */
+.reply-paper .letter-head+.customer-voice{margin-top:12px}
+/* A wrong pick is noted under the goods' name, so the name keeps to one line on small phones. */
+.scoop-current.has-misfit {display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:6px; row-gap:1px; align-content:center}
+.scoop-current.has-misfit img,.scoop-current.has-misfit em {grid-row:1/3; align-self:center}
+.scoop-current.has-misfit em {grid-column:3}
+.scoop-current.has-misfit b {grid-column:2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.scoop-current.has-misfit .misfit-count {grid-column:2; justify-self:start}

@@ -190,7 +190,7 @@
 .shop-settings [aria-checked=true] .pixel-switch>i{transform:translateX(22px)}
 .reduced .pixel-switch>i{transition:none}
 .pixel-segment{display:flex;flex:none;border:2px solid #8f6f58;border-radius:3px;overflow:hidden}
-.pixel-segment button{min-height:32px;padding:0 9px;border:0;border-radius:0;background:#fff6df;color:#5b4637;font-size:13px;white-space:nowrap;box-shadow:none}
+.pixel-segment button{min-height:38px;padding:0 6px;min-width:38px;border:0;border-radius:0;background:#fff6df;color:#5b4637;font-size:13px;white-space:nowrap;box-shadow:none}
 .pixel-segment button+button{border-left:2px solid #8f6f58}
 .pixel-segment [aria-checked=true]{background:#a9cc9f;color:#2f4a34}
 .shop-settings .setting-row{gap:10px}.shop-settings .setting-row b{white-space:nowrap}

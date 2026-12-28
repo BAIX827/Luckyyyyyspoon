@@ -60,7 +60,7 @@
     return section(`<div class="shop-utilities">${mini('back','back','返回')}</div>
       <article class="street-ticket order-letter scoop-order-letter"><i class="binder"></i>
       <header class="order-stub"><span>${icon('bag',18)} ${customer}的订单</span><h1>${level?C.levelName(level.id):'随心接单'}</h1></header>
-      <div class="order-specification"><div class="order-scoops">${icon('spoon',64)}${level?'':step(scoops-1,'−','少一勺')}<span><b>${scoops}</b><small>满勺</small></span>${level?'':step(scoops+1,'+','多一勺')}</div>
+      <div class="order-specification${level?'':' custom'}"><div class="order-scoops">${icon('spoon',64)}<span><b>${scoops}</b><small>满勺</small></span>${level?'':`<div class="scoop-steps">${step(scoops-1,'−','少一勺')}${step(scoops+1,'+','多一勺')}</div>`}</div>
         <div class="order-color"><small>喜欢</small>${level?icon(theme,42):swatches}<b>${C.themes[theme].name}</b></div></div>
       <div class="letter-foot">${primary(level?'accept-level':'accept','接下这单',level?.id??'')}</div></article>`,'shop-front order-front'+(level&&level.id>10?' chapter-'+Math.ceil(level.id/10):''));
   }
@@ -179,7 +179,7 @@
       return section(nav('小物图鉴')+`<div class="scroll"><div class="summary-strip"><b>${got.size===maximum?'全部收齐！':'已收藏 '+got.size+' / '+maximum}</b><span>${C.themes[cl].name} ${n}/${perColor}</span></div><div class="palette compact">${colors.map(k=>button('catalog-color',icon(k,17)+C.themes[k].name,'color-choice '+(k===cl?'selected':''),k)).join('')}</div><div class="catalog-grid">${C.kinds.map((k,i)=>k.styles.map((_,v)=>{const owns=got.has(C.itemKey(cl,i,v));return button('catalog-item',sprite(cl,i,v)+(owns?`<b>${C.itemName(cl,i,v)}</b>`:'<b aria-hidden="true"></b>'),'catalog-item '+(owns?'':'unknown'),[cl,i,v].join('|'),owns?'':`aria-label="${k.name}，未收藏"`);}).join('')).join('')}</div></div>`,'library shop-book specimen-book');
     }
     if(l.page==='settings'){
-      return section(nav('设置')+`<div class="scroll settings">${[['music','店内音乐'],['sound','打包音效'],['haptic','轻触反馈']].map(([k,t])=>button('setting',`<b>${t}</b><i class="pixel-switch" aria-hidden="true"><i></i></i>`,'setting-row',k,`role="switch" aria-checked="${s.settings[k]}"`)).join('')}<div class="setting-row"><b>减少动态效果</b><div class="pixel-segment" role="radiogroup" aria-label="减少动态效果">${[['system','跟随系统'],['on','开启'],['off','关闭']].map(([k,t])=>button('motion',t,'',k,`role="radio" aria-checked="${s.settings.motion===k}"`)).join('')}</div></div>${secondary('help','怎么玩')}${secondary('replay','重看开场')}${window.LuckyPlatform?.privacyOptions?.()?secondary('privacy','隐私选项'):''}</div>`,'library shop-book shop-settings');
+      return section(nav('设置')+`<div class="scroll settings">${[['music','店内音乐'],['sound','打包音效'],['haptic','轻触反馈']].map(([k,t])=>button('setting',`<b>${t}</b><i class="pixel-switch" aria-hidden="true"><i></i></i>`,'setting-row',k,`role="switch" aria-checked="${s.settings[k]}"`)).join('')}<div class="setting-row"><b>减少动态效果</b><div class="pixel-segment" role="radiogroup" aria-label="减少动态效果">${[['system','自动'],['on','开启'],['off','关闭']].map(([k,t])=>button('motion',t,'',k,`role="radio" aria-checked="${s.settings.motion===k}"`)).join('')}</div></div>${secondary('help','怎么玩')}${secondary('replay','重看开场')}${window.LuckyPlatform?.privacyOptions?.()?secondary('privacy','隐私选项'):''}</div>`,'library shop-book shop-settings');
     }
     return LuckyFront.home(s);
   }
@@ -200,8 +200,8 @@
     if(name==='bead-rules'){title='珠子对照表';body=`<div class="bead-rules">${C.stockKinds(s).map(kind=>`<div class="bead-rule">${LuckyCounter.bead({kind,color:s.active.theme})}<span>→</span><img class="counter-item pixel" src="assets/items/${s.active.theme}-${kind}-0.png" alt=""><b>${C.kinds[kind].name}</b></div>`).join('')}</div>`;}
     if(name==='pause'){title='暂停';body=pauseCard(s);}
     if(name==='discard'){title='结束这笔订单？';body='<p>这盒还未封箱，本单的小物与收益会一起放弃。</p>'+primary('close','保留本单')+secondary('discard','结束并重新点单');}
-    if(name==='help'){title='怎样配好一盒';body=`<ol class="guide"><li><b>先看顾客点的颜色</b><p>撕袋露卡，看清图卡上的品类、数量和目标颜色。</p></li><li><b>货架上六色都有</b><p>点货架上的区域放大，再从架上挑小物。拿错可以撤回，也可以点盒中小物重新配货。</p></li><li><b>五袋揭晓后，挑赠品、贴封签</b><p>每张卡最多 20 分，缺件按比例计入满意度。赠品可送零至两件，单独记入回信。封好关卡订单就能继续下一关。</p></li></ol>`+primary('close','知道了');}
-    if(s.active?.mode==='scoop'&&name==='help'){title='怎样配好一盒';const t=s.active.theme,step=(art,label)=>`<li><div class="step-art">${art}</div><b>${label}</b></li>`;
+    if(name==='help'&&s.active&&s.active.mode!=='scoop'){title='怎样配好一盒';body=`<ol class="guide"><li><b>先看顾客点的颜色</b><p>撕袋露卡，看清图卡上的品类、数量和目标颜色。</p></li><li><b>货架上六色都有</b><p>点货架上的区域放大，再从架上挑小物。拿错可以撤回，也可以点盒中小物重新配货。</p></li><li><b>五袋揭晓后，挑赠品、贴封签</b><p>每张卡最多 20 分，缺件按比例计入满意度。赠品可送零至两件，单独记入回信。封好关卡订单就能继续下一关。</p></li></ol>`+primary('close','知道了');}
+    else if(name==='help'){title='怎样配好一盒';const t=s.active?.theme||'pink',step=(art,label)=>`<li><div class="step-art">${art}</div><b>${label}</b></li>`;
       body='<ol class="guide-steps">'+step('<img src="assets/counter/scoop.webp" alt="">','舀一勺')+step([0,1,2].map(k=>`<img class="pixel" src="assets/items/${t}-${k}-0.png" alt="">`).join(''),'照珠子取货')+step('<img src="assets/counter/parcel-closed.webp" alt="">','贴封签寄出')+'</ol>'+primary('close','知道了');}
     if(name==='unlock'){title='解锁完整版';body=`<div class="unlock-chapters" aria-hidden="true">${['02-study','03-post','04-greenhouse','05-seaside','06-rain','07-nightmarket','08-craft','09-neighbors','10-celebration'].map(f=>`<i style="background-image:url(assets/front/chapters/${f}.webp)"></i>`).join('')}</div><p class="unlock-facts"><span>第 2–10 章 · 90 关</span><span>去掉顶部广告</span><span>一次买断</span></p>`+
       primary('purchase',l.storeBusy?'正在连接 App Store…':l.price?'解锁 · '+l.price:'解锁完整版','',!!l.storeBusy)+button('restore','恢复购买','text-btn unlock-restore');}

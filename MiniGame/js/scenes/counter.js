@@ -239,7 +239,9 @@ module.exports = app => {
   function drawScoopStation(a, t) {
     if (a.stage === 'scoop') {
       const dip = fx.dip || 0, bob = learning() ? 0 : Math.sin(t / 600) * 1;
-      E.draw(E.art('bead-pool'), L.pool[0], L.pool[1] + dip * 8 + bob, L.pool[2], L.pool[3]);
+      // the bowl art is square and the slot is wide: fit it, as the web page does
+      const side = Math.min(L.pool[2], L.pool[3]);
+      E.draw(E.art('bead-pool'), L.pool[0] + (L.pool[2] - side) / 2, L.pool[1] + (L.pool[3] - side) / 2 + dip * 8 + bob, side, side);
       E.sprite('prop-tag', L.tag, 3);
       E.label('舀第 ' + (a.scoopsTaken + 1) + ' 勺', L.tagText);
       E.hit(L.scoopBtn, scoop);
