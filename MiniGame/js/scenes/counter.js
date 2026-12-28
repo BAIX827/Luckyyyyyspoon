@@ -37,6 +37,12 @@ module.exports = app => {
   const misfits = b => b.opened ? b.pieces.filter(g => !C.fits(b, g)).length : 0;
   const beadSprite = kind => 'bead-' + C.themes[colors[kind % colors.length]].swatch.slice(1);
   const boxDone = a => a.bags.every(b => b.pieces.length === b.quantity && !misfits(b));
+  // While a bay is open its shelves reach y=300, so everything on the desk moves into the strip below.
+  const near = () => !!app.local.zoomBay && ['shelf', 'pack'].includes(A().stage);
+  const NEAR_BOX = {k: .5, x: 700, y: 294};
+  const boxRect = q => near() ? [NEAR_BOX.x + (q[0] - L.parcel[0]) * NEAR_BOX.k, NEAR_BOX.y + (q[1] - L.parcel[1]) * NEAR_BOX.k, q[2] * NEAR_BOX.k, q[3] * NEAR_BOX.k] : q;
+  const sealShift = () => near() ? [624 - L.seal[0], 318 - L.seal[1]] : [0, 0];
+  const shift = (q, d) => [q[0] + d[0], q[1] + d[1], q[2], q[3]];
   const learning = () => !app.state.learned['first-order'];
 
   function drawBead(kind, x, y, size, alpha = 1, withItem = true) {
@@ -70,7 +76,7 @@ module.exports = app => {
 
   // ---- parcel ----
   function piecePlaces(a) {
-    const t = L.tissue;
+    const t = boxRect(L.tissue);
     const layoutTotal = a.bags.reduce((s, b) => s + b.quantity, 0);
     const scale = Math.max(.78, Math.min(1.15, 4.8 / Math.sqrt(Math.max(1, layoutTotal))));
     const out = [];
@@ -88,7 +94,7 @@ module.exports = app => {
   function drawParcel(a, t) {
     const sealed = a.stage === 'seal' || fx.sealing;
     if (sealed) return drawSealed(a, t);
-    const p = L.parcel, sq = fx.squash ? fx.squash : 0;
+    const p = boxRect(L.parcel), sq = fx.squash ? fx.squash : 0;
     ctx.save();
     ctx.translate(p[0] + p[2] / 2, p[1] + p[3]); ctx.scale(1 + sq * .05, 1 - sq * .07); ctx.translate(-(p[0] + p[2] / 2), -(p[1] + p[3]));
     E.draw(E.art('parcel-open'), p[0], p[1], p[2], p[3]);
@@ -121,7 +127,26 @@ module.exports = app => {
   }
 
   // ---- ticket ----
+  function drawCurrent(b, d) {
+    const line = shift(L.current, d), nm = shift(L.currentText[0].r, d), cnt = shift(L.currentText[1].r, d);
+    E.sprite('current-line', line, 3);
+    E.fit(E.item({...b, variant: 0}), shift(L.currentImg, d));
+    const wrong = misfits(b), name = C.kinds[b.kind].name, ok = b.pieces.length - wrong;
+    E.text(name, nm[0], nm[1] + nm[3] / 2, {size: 12, weight: 800, color: L.currentText[0].color});
+    if (wrong) E.text('拿错 ' + wrong, nm[0] + E.measure(name, 12, 800) + 6, nm[1] + nm[3] / 2, {size: 12, color: '#c0574b'});
+    E.text(ok + '/' + b.quantity, cnt[0] + cnt[2], cnt[1] + cnt[3] / 2, {size: 12, weight: 700, color: ok >= b.quantity ? '#4e774d' : L.currentText[1].color, align: 'right'});
+  }
+  // The short slip under an open bay: who, which level, and the line being packed.
+  function drawNearTicket(a) {
+    const d = [-14, 8];
+    E.sprite('ticket-short', shift(L.ticket, d), 4);
+    E.label(a.customer, {...L.slipHead[0], r: shift(L.slipHead[0].r, d)});
+    E.label(a.level ? C.levelName(a.level) : '#' + String(a.id).padStart(3, '0'), {...L.slipHead[1], r: shift(L.slipHead[1].r, d)}, {align: 'right'});
+    const b = a.bags[a.current];
+    if (b) drawCurrent(b, [-14, 330 - L.current[1]]);
+  }
   function drawTicket(a) {
+    if (near()) return drawNearTicket(a);
     const tall = !['scoop', 'drawn'].includes(a.stage);
     const head = tall ? L.slipHeadTall : L.slipHead, strip = tall ? L.stripTall : L.strip, ic = tall ? L.stripIconsTall : L.stripIcons, pref = tall ? L.prefNameTall : L.prefName;
     E.sprite(tall ? 'ticket-tall' : 'ticket-short', tall ? L.ticketTall : L.ticket, 4);
@@ -135,16 +160,7 @@ module.exports = app => {
     E.text(C.themes[a.theme].name, ic[1][0] + ic[1][2] + 2, pref[0].r[1] + pref[0].r[3] / 2, {size: 12, color: pref[0].color});
     if (!tall) return;
     const b = a.bags[a.current];
-    if (b) {
-      E.sprite('current-line', L.current, 3);
-      E.fit(E.item({...b, variant: 0}), L.currentImg);
-      const wrong = misfits(b);
-      const nm = L.currentText[0];
-      E.text(C.kinds[b.kind].name, nm.r[0], nm.r[1] + nm.r[3] / 2, {size: 12, weight: 800, color: nm.color});
-      if (wrong) E.text('拿错 ' + wrong, nm.r[0] + E.measure(C.kinds[b.kind].name, 12, 800) + 6, nm.r[1] + nm.r[3] / 2, {size: 12, color: '#c0574b'});
-      const cnt = L.currentText[1], ok = b.pieces.length - wrong;
-      E.text(ok + '/' + b.quantity, cnt.r[0] + cnt.r[2], cnt.r[1] + cnt.r[3] / 2, {size: 12, weight: 700, color: ok >= b.quantity ? '#4e774d' : cnt.color, align: 'right'});
-    }
+    if (b) drawCurrent(b, [0, 0]);
     const packed = a.bags.reduce((s, x) => s + x.pieces.length - misfits(x), 0);
     E.label('已装 ' + packed + ' / ' + a.beads.length + ' 件', L.tally);
   }
@@ -201,11 +217,11 @@ module.exports = app => {
 
   // ---- hand: scoop pool, loaded spoon, bead tray ----
   function trayCells(a) {
-    const n = a.bags.length, cols = n > 12 ? 6 : 4, rows = Math.ceil(n / cols);
-    const k = Math.min(1, (377 - 200) / (rows * 39.5 + 16));
+    const n = a.bags.length, close = near(), cols = close ? (n > 8 ? Math.ceil(n / 2) : n) : n > 12 ? 6 : 4, rows = Math.ceil(n / cols);
+    const k = Math.min(1, (close ? 92 : 377 - 200) / (rows * 39.5 + 16), close ? 390 / (cols * 38 + 26) : 1);
     const cw = 38 * k, ch = 39.5 * k;
     const w = cols * cw + 26 * k, h = rows * ch + 16 * k;
-    const cx = L.trayLive[0] + L.trayLive[2] / 2, bottom = L.trayLive[1] + L.trayLive[3];
+    const cx = close ? 419 : L.trayLive[0] + L.trayLive[2] / 2, bottom = close ? 386 : L.trayLive[1] + L.trayLive[3];
     const box = [cx - w / 2, bottom - h, w, h];
     // unfinished lines stay in front
     const order = a.bags.map((b, i) => i).sort((i, j) => {
@@ -279,11 +295,11 @@ module.exports = app => {
     const total = C.pieceCount(a.bags);
     if (!total || a.scoopsTaken !== a.scoopTarget || !['shelf', 'pack'].includes(a.stage) || fx.sealing) return;
     const ready = boxDone(a), bob = ready ? Math.sin(t / 380) * 1.5 : 0;
-    const r = [L.seal[0], L.seal[1] + bob, L.seal[2], L.seal[3]];
+    const d = sealShift(), at = [d[0], d[1] + bob], r = shift(L.seal, at), ic = shift(L.sealIcon, at);
     E.sprite('seal-ready', r, 4, ready ? 1 : .6);
-    icons.drawIcon(ctx, a.theme, L.sealIcon[0], L.sealIcon[1] + bob, L.sealIcon[2]);
-    E.label(a.customer, Object.assign({}, L.sealName, {r: [L.sealName.r[0], L.sealName.r[1] + bob, L.sealName.r[2], L.sealName.r[3]]}), {alpha: ready ? 1 : .7});
-    E.hit(L.seal, () => sealSequence(false));
+    icons.drawIcon(ctx, a.theme, ic[0], ic[1], ic[2]);
+    E.label(a.customer, Object.assign({}, L.sealName, {r: shift(L.sealName.r, at)}), {alpha: ready ? 1 : .7});
+    E.hit(shift(L.seal, d), () => sealSequence(false));
   }
 
   // ---- tutorial hand (first order only) ----
@@ -293,11 +309,11 @@ module.exports = app => {
     if (a.stage === 'scoop') return mid(L.pool);
     if (a.stage === 'drawn') return mid(L.bowl);
     if (a.stage !== 'shelf') return null;
-    if (boxDone(a)) return mid(L.seal);
+    if (boxDone(a)) return mid(shift(L.seal, sealShift()));
     const wrong = piecePlaces(a).filter(q => q.wrong).pop();
     if (wrong) return app.local.zoomBay ? mid(L.close) : [wrong.cx, wrong.cy];
     const open = a.bags.findIndex(b => b.pieces.length - misfits(b) < b.quantity);
-    if (open < 0) return mid(L.seal);
+    if (open < 0) return mid(shift(L.seal, sealShift()));
     const b = a.bags[open], bay = C.kinds[b.kind].drawer;
     if (app.local.zoomBay === bay) {
       const s = zoomSlots[bay].find(x => C.fits(b, x.g));
@@ -337,7 +353,7 @@ module.exports = app => {
   }
   function pauseMenu() {
     app.sound('paper');
-    const a = A(), done = C.pieceCount(a.bags);
+    const a = A(), done = C.pieceCount(a.bags) - a.bags.reduce((n, b) => n + misfits(b), 0);
     dialog = {title: '暂停', lines: [(a.level ? C.levelName(a.level) : '随心单') + (a.beads.length ? ' · 已装 ' + done + ' / ' + a.beads.length : '')], buttons: [
       {label: '回到店里', fn: () => app.go('home')},
       {label: '继续', primary: true}

@@ -407,8 +407,11 @@
       if(document.hidden || heldStock!==hold || el.disabled || !el.closest('.inspected') || state.active?.id!==hold.order || local.page!=='play' || local.modals.length)return;
       ignoreStockClick=true;
       const goods=goodsVal(hold.value);
+      // Holding fills the lines that want this item, then stops; it never spills into another line.
+      if(hold.taken && !state.active.bags.some(b=>b.opened && b.pieces.length<b.quantity && C.fits(b,goods)))return;
       if(!state.learned.hold)await change('tutorial-skip','hold',false);
       if(await takeFromRack(goods)){
+        hold.taken=true;
         if(heldStock===hold)hold.timer=setTimeout(()=>queue(repeat),75);
       }
     };

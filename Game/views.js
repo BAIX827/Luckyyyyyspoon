@@ -181,7 +181,7 @@
   const lessons=s=>['first-order','hold',...C.deliveries.map(d=>'goods-'+d.kind)].filter(key=>!s.learned[key]);
   // A pause card in the game's own idiom: one big resume, two errands, two quiet options.
   function pauseCard(s){
-    const a=s.active, done=a.mode==='scoop'?C.pieceCount(a.bags):C.count(a), total=a.mode==='scoop'?a.beads.length:5;
+    const a=s.active, done=a.mode==='scoop'?a.bags.reduce((n,b)=>n+b.pieces.filter(g=>C.fits(b,g)).length,0):C.count(a), total=a.mode==='scoop'?a.beads.length:5;
     const where=a.level?C.levelName(a.level):'随心单 #'+num(a.id);
     return `<div class="pause-status">${icon(a.theme,22)}<span>${where}</span>${total?`<b>已装 ${done} / ${total}</b>`:''}</div>`+
       button('close','▶ 继续打包','btn primary pause-resume')+
