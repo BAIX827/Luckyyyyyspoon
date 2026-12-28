@@ -38,6 +38,8 @@ test('English handles dynamic level numbers, order ownership and narrow receipt 
   const {render}=start(['en-AU']);
   assert.equal(render('第二十一关后解锁'),'Complete level 21 to unlock');
   assert.equal(render('阿梨的订单'),"Li's order");
+  assert.equal(render('已上架'),'In stock');
+  assert.equal(render('第 20 单后到货'),'Arrives after level 20');
   assert.equal(render('草莓粉','.scoop-preference'),'Pink');
   assert.equal(render('草莓粉'),'Strawberry pink');
   assert.equal(render(' 满勺','small','1'),' scoop');

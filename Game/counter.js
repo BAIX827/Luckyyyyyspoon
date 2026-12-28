@@ -437,9 +437,9 @@ window.LuckyCounter = (() => {
     const upcoming=options.find(f=>!C.finishAvailable(s,f,through));
     const swatches=available.map(f=>button('finish-preview',`<i class="finish-chip chip-${f.id}" ${part==='trim'?`data-trim="${f.id}"`:''}></i><span>${f.name}</span>`,'finish-swatch',f.id,`aria-pressed="${f.id===selected.id}"`)).join('');
     const sleeve=upcoming?`<div class="finish-swatch finish-sleeve" aria-label="寄出第 ${upcoming.after} 关订单后到样"><i class="finish-chip sleeve-paper" aria-hidden="true"></i><span>第 ${upcoming.after} 关到样</span></div>`:'';
-    const caption=active?'已换上':owned?'换上':funds<selected.price?`${selected.price} 星币 · 差 ${selected.price-funds}`:`买下并换上 · ${selected.price}`;
+    const caption=owned?'换上':funds<selected.price?`${selected.price} 星币 · 差 ${selected.price-funds}`:`买下并换上 · ${selected.price}`;
     return `<div class="finish-tabs" data-part="${part}" aria-label="陈列部位">${tabs}</div><div class="finish-samples">${swatches}${sleeve}</div>
-      <div class="finish-checkout"><span>${icon('star',18)} ${funds}</span>${button('finish-apply',caption,'btn primary',selected.id,active||!owned&&funds<selected.price?'disabled':'')}</div>`;
+      <div class="finish-checkout"><span>${icon('star',18)} ${funds}</span>${active?'':button('finish-apply',caption,'btn primary',selected.id,!owned&&funds<selected.price?'disabled':'')}</div>`;
   }
   function showroom(s,l) {
     const preview={...s.display.equipped,[l.finishPart]:l.finishId};

@@ -615,7 +615,7 @@
 .dialog-pause>header{justify-content:center;border-bottom:0;padding-bottom:0}
 .dialog-pause h2{margin:0;font-size:24px;letter-spacing:.2em;color:#5b3f31}
 .dialog-pause .dialog-body{overflow:visible;gap:10px}
-.pause-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:5px 10px;font-size:12px;color:#6e503e;background:#f3e2c2;border:2px solid #d2b18a;box-shadow:inset 0 -2px #e6cfa8}
+.pause-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:12px;color:#6e503e}
 .pause-status b{color:#5b3f31}
 .veil .dialog-body>.pause-resume{min-height:54px;font-size:24px;letter-spacing:.06em}
 .pause-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -623,6 +623,7 @@
 .pause-foot{display:flex;justify-content:space-between;gap:8px;padding-top:6px;border-top:2px dotted #d6bb96}
 .pause-foot .text-btn{min-height:36px;padding:0 4px;background:none;border:0;box-shadow:none;color:#9a7b66;font-size:12px;text-decoration:none}
 .pause-foot .text-btn:last-child{margin-left:auto;color:#a0615c}
+.pause-foot .text-btn:only-child{margin-inline:auto}
 @media (max-height:440px){.veil .dialog-pause{gap:7px;padding-top:18px}.veil .dialog-body>.pause-resume{min-height:46px}.pause-row .btn{min-height:40px}}
 /* Settings fit one landscape screen: switches in two columns, the two errands side by side. */
 @media (orientation:landscape){
@@ -668,3 +669,16 @@
 .scoop-current.has-misfit em {grid-column:3}
 .scoop-current.has-misfit b {grid-column:2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .scoop-current.has-misfit .misfit-count {grid-column:2; justify-self:start}
+/* Reply letter: the same drawn tiles as the shortage dialog, flowing with the letter. */
+.reply-paper .receipt-fixes{justify-content:start;max-height:none;overflow:visible;padding:10px 0 4px}
+.album-card .album-rate{font-size:13px}
+.album-stars{color:#c25b6e;font-size:15px;letter-spacing:2px}.album-stars i{font-style:normal;color:#dccbb0}
+.dialog .detail-caption{text-align:center}
+.finish-checkout{min-height:44px}
+/* The settings book is only as tall as its contents. */
+#game:has(>.shop-settings){display:flex;align-items:center;justify-content:center}
+.shop-book.shop-settings{flex:0 1 auto;height:auto;max-height:100%;margin:auto}
+/* Small-looking controls keep their size but take a finger-sized tap. */
+.scoop-ticket-foot .bead-legend-link,.finish-tab,.pause-foot .text-btn{position:relative}
+.scoop-ticket-foot .bead-legend-link::after,.finish-tab::after,.pause-foot .text-btn::after{content:'';position:absolute;inset:-6px -12px}
+.finish-tab::after{inset:-6px 0 -2px}

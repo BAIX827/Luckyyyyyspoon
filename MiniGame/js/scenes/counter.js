@@ -337,7 +337,8 @@ module.exports = app => {
   }
   function pauseMenu() {
     app.sound('paper');
-    dialog = {title: '暂停', lines: ['这一单会留着，回来接着装。'], buttons: [
+    const a = A(), done = C.pieceCount(a.bags);
+    dialog = {title: '暂停', lines: [(a.level ? C.levelName(a.level) : '随心单') + (a.beads.length ? ' · 已装 ' + done + ' / ' + a.beads.length : '')], buttons: [
       {label: '回到店里', fn: () => app.go('home')},
       {label: '继续', primary: true}
     ]};

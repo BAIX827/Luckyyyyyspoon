@@ -31,7 +31,7 @@
       .replace(/舀第\s*(\d+)\s*勺/g, 'Scoop $1')
       .replace(/第\s*(\d+)\s*关到样/g, 'Sample at level $1')
       .replace(/寄出第\s*(\d+)\s*关订单后到样/g, 'Sample after level $1')
-      .replace(/寄出关卡册第\s*(\d+)\s*单后到货。/g, 'Ships after level $1.')
+      .replace(/第\s*(\d+)\s*单后到货/g, 'Arrives after level $1')
       .replace(/放到第\s*(\d+)\s*格/g, 'Place in slot $1')
       .replace(/第\s*(\d+)\s*(格|袋|关)/g, (_, n, unit) => ({格:'Slot',袋:'Bag',关:'Level'}[unit]) + ' ' + n)
       .replace(/拆(\d+)号袋/g, 'Open bag $1')

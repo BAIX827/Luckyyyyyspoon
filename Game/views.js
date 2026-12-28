@@ -49,7 +49,6 @@
   }
 
   const units=['只','支','本','只','张','只','个','只','条','支','块','个','支','本','卷','枚','个','只','只','面','把','个','只','只'];
-  const goodsLabel=g=>C.themes[g.color].name+' · '+packName(g);
   const requirement=b=>C.themes[b.color].name+' '+(b.variant===null ? C.kinds[b.kind].name : C.itemName(b.color,b.kind,b.variant))+' ×'+b.quantity;
   function orderCounter(s,l,level=null) {
     const theme=level?.theme ?? l.request;
@@ -88,20 +87,16 @@
     const what=names.length===2 && names[0]===names[1]?'两'+units[gifts[0].kind]+names[0]:names.join('和');
     return '里面还有'+what+'，谢谢你！';
   }
+  // Goods that are short or wrong, drawn, for the shortage dialog and the reply.
+  const missingGoods=bags=>bags.map(b=>{const wrong=b.pieces.filter(g=>!C.fits(b,g)).length,short=b.quantity-b.pieces.length;if(!wrong&&short<=0)return '';const notes=(short>0?'<b>差 '+short+'</b>':'')+(wrong?'<small>拿错 '+wrong+'</small>':'');return `<div class="shortage-item" aria-label="${requirement(b)}${short>0?'，还差 '+short+units[b.kind]:''}${wrong?'，拿错 '+wrong+units[b.kind]:''}">${sprite(b.color,b.kind,b.variant??0)}${notes}</div>`;}).join('');
+  const albumStars=o=>{const n=C.levelStars(o.satisfaction);return `<span class="album-stars" aria-label="本单 ${n} 星，满分三星">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;};
   function batchReceipt(s,o,detail) {
     const level=C.levels[o.level-1];
     const reaction=customerReply(o,level);
     const stars=C.levelStars(o.satisfaction);
     const rating=level ? `<span class="order-stars" aria-label="本单 ${stars} 星，满分三星">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="--n:${i}">★</i>`).join('')}</span>` : '';
     // Only lines that went wrong are listed; a clean box needs no breakdown.
-    const rows=o.cards.map(b=>{
-      const wrong=new Map();
-      for(const g of b.pieces)if(!C.fits(b,g)){const name=goodsLabel(g);wrong.set(name,(wrong.get(name)||0)+1);}
-      const missing=b.quantity-b.pieces.length;
-      if(!wrong.size&&missing<=0)return '';
-      const notes=[...wrong].map(([name,n])=>'混入 '+name+' ×'+n).concat(missing>0?['缺 '+missing+units[b.kind]]:[]);
-      return `<div class="receipt-line"><div><b>${requirement(b)}</b></div><p>${notes.join(' · ')}</p></div>`;
-    }).join('');
+    const rows=missingGoods(o.cards);
     const chapter=o.level?Math.floor((o.level-1)/10):-1;
     const earlier=s.orders.filter(x=>x.id!==o.id&&x.id<o.id);
     const crowned=chapter>=0&&C.perfectChapters(earlier.concat(o))[chapter]&&!C.perfectChapters(earlier)[chapter];
@@ -119,7 +114,7 @@
       <div class="delivery-photo" aria-label="${first||detail?'本单的装盒照片':'寄出的包裹'}">${photo}</div>
       <i class="mail-envelope" aria-hidden="true"></i><article class="reply-paper"><div class="scroll reply-scroll"><div class="letter-head"><span>${level?C.levelName(level.id):'来信'}</span><small>#${num(o.id)}${o.mode==='scoop'?' · '+o.scoopTarget+' 勺':''}</small></div>
       <p class="customer-voice">“${reaction}${giftReply(o.gifts)}”</p><div class="letter-signature">—— ${o.customer}</div><div class="reply-totals"><span>${level?rating:'满意度 <b>'+o.satisfaction+'%</b>'}</span>${till}</div>${crown}
-      ${arrival}${o.stamp?'<p class="gift-note">纪念封签 · '+C.chapterFor(o.level).paper+'</p>':''}${rows?`<div class="receipt-fixes">${rows}</div>`:''}</div>
+      ${arrival}${o.stamp?'<p class="gift-note">纪念封签 · '+C.chapterFor(o.level).paper+'</p>':''}${rows?`<div class="receipt-fixes shortage-goods">${rows}</div>`:''}</div>
       ${detail?'':`<div class="letter-foot">${button('book','关卡册','reply-bookmark')}${next}</div>`}</article>`,'shop-front delivery-front');
   }
   function play(s,l) {
@@ -173,7 +168,7 @@
     if(l.page==='intro')return LuckyFront.home(s,true);
     if(l.page==='request')return orderCounter(s,l);
     if(l.page==='result'||l.page==='detail')return receipt(s,l.orderId,l.page==='detail');
-    if(l.page==='album')return section(nav('订单册')+`<div class="scroll">${s.orders.length?`<div class="summary-strip"><b>${s.orders.length} 笔已完成</b><span>累计 ${total(s)} 星币</span></div><div class="album-grid">${[...s.orders].reverse().map(o=>button('detail',orderPhoto(o)+`<b>${o.customer} · ${num(o.id)}</b><small><span>${C.themes[o.theme].name} · ${o.satisfaction}%</span> <span>+${o.earnings} 星币</span></small>`,'album-card',o.id)).join('')}</div>`:noData('订单册还是空的','封好第一盒，这里就会留下它的照片。')}</div>`,'library shop-book order-album');
+    if(l.page==='album')return section(nav('订单册')+`<div class="scroll">${s.orders.length?`<div class="summary-strip"><b>${s.orders.length} 笔已完成</b><span>累计 ${total(s)} 星币</span></div><div class="album-grid">${[...s.orders].reverse().map(o=>button('detail',orderPhoto(o)+`<b>${o.customer} · ${num(o.id)}</b><small class="album-rate">${o.level?albumStars(o):o.satisfaction+'%'}</small>`,'album-card',o.id)).join('')}</div>`:noData('订单册还是空的','封好第一盒，这里就会留下它的照片。')}</div>`,'library shop-book order-album');
     if(l.page==='catalog'){
       const got=C.collection(s),cl=l.catalog, perColor=C.kinds.reduce((sum,k)=>sum+k.styles.length,0), maximum=perColor*colors.length, n=C.kinds.reduce((sum,k,i)=>sum+k.styles.filter((_,v)=>got.has(C.itemKey(cl,i,v))).length,0);
       return section(nav('小物图鉴')+`<div class="scroll"><div class="summary-strip"><b>${got.size===maximum?'全部收齐！':'已收藏 '+got.size+' / '+maximum}</b><span>${C.themes[cl].name} ${n}/${perColor}</span></div><div class="palette compact">${colors.map(k=>button('catalog-color',icon(k,17)+C.themes[k].name,'color-choice '+(k===cl?'selected':''),k)).join('')}</div><div class="catalog-grid">${C.kinds.map((k,i)=>k.styles.map((_,v)=>{const owns=got.has(C.itemKey(cl,i,v));return button('catalog-item',sprite(cl,i,v)+(owns?`<b>${C.itemName(cl,i,v)}</b>`:'<b aria-hidden="true"></b>'),'catalog-item '+(owns?'':'unknown'),[cl,i,v].join('|'),owns?'':`aria-label="${k.name}，未收藏"`);}).join('')).join('')}</div></div>`,'library shop-book specimen-book');
@@ -188,7 +183,7 @@
   function pauseCard(s){
     const a=s.active, done=a.mode==='scoop'?C.pieceCount(a.bags):C.count(a), total=a.mode==='scoop'?a.beads.length:5;
     const where=a.level?C.levelName(a.level):'随心单 #'+num(a.id);
-    return `<div class="pause-status">${icon(a.theme,22)}<span>${where}</span><b>${done} / ${total}</b></div>`+
+    return `<div class="pause-status">${icon(a.theme,22)}<span>${where}</span>${total?`<b>已装 ${done} / ${total}</b>`:''}</div>`+
       button('close','▶ 继续打包','btn primary pause-resume')+
       `<div class="pause-row">${button('help','怎么玩','btn secondary')}${button('home','回到店里','btn secondary')}</div>`+
       `<div class="pause-foot">${lessons(s).length?button('tutorial-off','关闭引导','text-btn'):''}${button('discard-prompt','放弃本单','text-btn')}</div>`;
@@ -205,15 +200,15 @@
       body='<ol class="guide-steps">'+step('<img src="assets/counter/scoop.webp" alt="">','舀一勺')+step([0,1,2].map(k=>`<img class="pixel" src="assets/items/${t}-${k}-0.png" alt="">`).join(''),'照珠子取货')+step('<img src="assets/counter/parcel-closed.webp" alt="">','贴封签寄出')+'</ol>'+primary('close','知道了');}
     if(name==='unlock'){title='解锁完整版';body=`<div class="unlock-chapters" aria-hidden="true">${['02-study','03-post','04-greenhouse','05-seaside','06-rain','07-nightmarket','08-craft','09-neighbors','10-celebration'].map(f=>`<i style="background-image:url(assets/front/chapters/${f}.webp)"></i>`).join('')}</div><p class="unlock-facts"><span>第 2–10 章 · 90 关</span><span>去掉顶部广告</span><span>一次买断</span></p>`+
       primary('purchase',l.storeBusy?'正在连接 App Store…':l.price?'解锁 · '+l.price:'解锁完整版','',!!l.storeBusy)+button('restore','恢复购买','text-btn unlock-restore');}
-    if(name==='shortage'&&s.active.mode==='scoop'){title='这盒还没配好';body='<div class="shortage-goods">'+s.active.bags.map(b=>{const wrong=b.pieces.filter(g=>!C.fits(b,g)).length,short=b.quantity-b.pieces.length;if(!wrong&&short<=0)return '';const notes=(short>0?'<b>差 '+short+'</b>':'')+(wrong?'<small>拿错 '+wrong+'</small>':'');return `<div class="shortage-item" aria-label="${requirement(b)}${short>0?'，还差 '+short+units[b.kind]:''}${wrong?'，拿错 '+wrong+units[b.kind]:''}">${sprite(b.color,b.kind,b.variant??0)}${notes}</div>`;}).join('')+'</div>'+primary('close','回去补齐')+button('seal-confirm','就这样寄出','text-btn shortage-send');}
+    if(name==='shortage'&&s.active.mode==='scoop'){title='这盒还没配好';body='<div class="shortage-goods">'+missingGoods(s.active.bags)+'</div>'+primary('close','回去补齐')+button('seal-confirm','就这样寄出','text-btn shortage-send');}
     else if(name==='shortage'){title='还有几样没配齐';body=s.active.bags.filter(b=>b.pieces.length<b.quantity).map(b=>'<p>'+requirement(b)+' · 还差 '+(b.quantity-b.pieces.length)+units[b.kind]+'</p>').join('')+primary('close','回去补货')+secondary('wrap-confirm','照单装盒');}
     if(name==='edit'){title='重新配货';body=picker(s.active,l,true)+primary('edit-confirm','替换盒中这件','',!l.editGoods);}
     if(name==='catalog-item'){
       const g=l.catalogItem,id=C.collection(s).get(C.itemKey(g.color,g.kind,g.variant));
       const delivery=C.deliveries.find(d=>d.kind===g.kind), available=C.stockKinds(s).includes(g.kind);
-      const caption=id?'首次收录于订单 '+num(id):available?'已经上架，随包裹寄出即可收藏。':'寄出关卡册第 '+delivery.after+' 单后到货。';
+      const caption=id?'首次收录于订单 '+num(id):available?'已上架':'第 '+delivery.after+' 单后到货';
       title=id?packName(g):C.kinds[g.kind].name;
-      body=`<div class="detail-art ${id?'':'unknown'}">${sprite(g.color,g.kind,g.variant)}</div><p>${caption}</p>`+primary('close','合上');
+      body=`<div class="detail-art ${id?'':'unknown'}">${sprite(g.color,g.kind,g.variant)}</div><p class="detail-caption">${caption}</p>`;
     }
     // The header stays put; only the body scrolls, and only when it truly cannot fit.
     return `<div class="veil"><section class="dialog dialog-${name}" role="dialog" aria-modal="true" aria-label="${title}"><header><h2>${name==='ticket'?icon('pink',23):''}${title}</h2>${name==='pause'?'':mini('close','close','关闭')}</header><div class="dialog-body">${body}</div></section></div>`;
