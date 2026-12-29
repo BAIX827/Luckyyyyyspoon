@@ -262,7 +262,9 @@
         if(a.stage==='shelf' && a.current===arg)return false;
         a.stage=selected.opened?'shelf':'tear'; a.current=arg; a.tear=selected.opened?1:0;
         if(selected.opened){a.shelfKind=selected.kind; a.shelfVariant=0; a.drawer=kinds[selected.kind].drawer;}
-        a.history=[]; next.learned.tray=true; break;
+        // Turning the slip never moves goods, so a scoop order can still undo past it.
+        if(a.mode!=='scoop')a.history=[];
+        next.learned.tray=true; break;
       }
       case 'station-unpack': {
         if(a.stage!=='reveal') return false;
@@ -505,7 +507,7 @@
   }
   function canUndo(order) {
     const previous=order?.history.at(-1);
-    return !!previous && order.stage!=='seal' && previous.current===order.current &&
+    return !!previous && order.stage!=='seal' && (previous.current===order.current || order.mode==='scoop' && order.stage==='shelf') &&
       (previous.stage===order.stage || (!order.gifts && order.stage==='pack' && previous.stage==='shelf'));
   }
   const validKind = kind => Number.isInteger(kind) && !!kinds[kind];

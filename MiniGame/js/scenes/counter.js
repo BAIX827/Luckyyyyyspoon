@@ -203,7 +203,8 @@ module.exports = app => {
       const left = C.remaining(a, s.g);
       const lifted = fx.flying && fx.flying.slot === s.val && fx.flying.p < .5;
       drawGoods(s.g, s.img, left > 0 ? (lifted ? .25 : 1) : .3, s.mounted);
-      E.text('×' + left, s.tag[0] + s.tag[2] / 2, s.tag[1] + s.tag[3] / 2, {size: 12, weight: 700, color: left ? '#63493b' : '#b09a88', align: 'center'});
+      if (left < C.stockCapacity(a, s.g.kind)) { ctx.fillStyle = '#f7e6c4'; ctx.fillRect(s.tag[0], s.tag[1], s.tag[2], s.tag[3]); ctx.strokeStyle = '#b08c66'; ctx.lineWidth = 1; ctx.strokeRect(s.tag[0], s.tag[1], s.tag[2], s.tag[3]); }
+      if (left < C.stockCapacity(a, s.g.kind)) E.text('×' + left, s.tag[0] + s.tag[2] / 2, s.tag[1] + s.tag[3] / 2, {size: 12, weight: 700, color: left ? '#63493b' : '#b09a88', align: 'center'});
       if (picking && left > 0) E.hit(s.r, () => take(s.g, s), 0);
     }
     E.sprite('btn-close-rack', L.close, 3);
@@ -337,15 +338,23 @@ module.exports = app => {
     if (!dialog) return;
     ctx.fillStyle = 'rgba(52,32,40,.5)'; ctx.fillRect(0, 0, E.W, E.H);
     E.hit([0, 0, E.W, E.H], () => {}, 0);
-    const w = 330, h = 40 + dialog.lines.length * 22 + 64, x = (E.W - w) / 2, y = (E.H - h) / 2;
-    ctx.fillStyle = '#fff4dc'; E.roundRect(x, y, w, h, 12); ctx.fill();
+    const goods = dialog.goods || [], cols = Math.min(6, goods.length), rows = Math.min(3, Math.ceil(goods.length / 6));
+    const w = goods.length ? 372 : 330, h = 40 + (goods.length ? rows * 74 + 6 : dialog.lines.length * 22) + 64, x = (E.W - w) / 2, y = (E.H - h) / 2;
+    ctx.fillStyle = '#fff4dc'; E.roundRect(x + 4, y + 4, w, h, 2); ctx.fillStyle = '#755642'; ctx.fill(); ctx.fillStyle = '#fff1d6'; E.roundRect(x, y, w, h, 2); ctx.fill();
     ctx.strokeStyle = '#8b6954'; ctx.lineWidth = 2.5; ctx.stroke();
     E.text(dialog.title, E.W / 2, y + 26, {size: 16, weight: 800, color: '#5c4034', align: 'center'});
     dialog.lines.forEach((ln, i) => E.text(ln, E.W / 2, y + 54 + i * 22, {size: 13, color: '#7a5a48', align: 'center'}));
+    goods.slice(0, 18).forEach(({b, short, wrong}, i) => {
+      const inRow = Math.min(6, goods.length - Math.floor(i / 6) * 6), gx = E.W / 2 - inRow * 29 + (i % 6) * 58 + 2, gy = y + 44 + Math.floor(i / 6) * 74;
+      ctx.strokeStyle = '#d9b99b'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(gx, gy, 54, 70); ctx.setLineDash([]);
+      E.fit(E.item({...b, variant: b.variant || 0}), [gx + 10, gy + 4, 34, 34]);
+      const notes = [short > 0 && ['差 ' + short, '#c2414f'], wrong && ['拿错 ' + wrong, '#8a5a2d']].filter(Boolean);
+      notes.forEach(([str, color], n) => E.text(str, gx + 27, gy + (notes.length > 1 ? 46 : 52) + n * 15, {size: 12, weight: 700, color, align: 'center'}));
+    });
     const bw = (w - 48) / dialog.buttons.length;
     dialog.buttons.forEach((b, i) => {
       const r = [x + 16 + i * (bw + 16), y + h - 52, bw, 38];
-      ctx.fillStyle = b.primary ? '#a9cfa4' : '#f3e2c4'; E.roundRect(r[0], r[1], r[2], r[3], 6); ctx.fill();
+      ctx.fillStyle = b.primary ? '#a9cfa4' : '#f3e2c4'; E.roundRect(r[0], r[1], r[2], r[3], 2); ctx.fill();
       ctx.strokeStyle = '#6b4a3c'; ctx.lineWidth = 2; ctx.stroke();
       E.text(b.label, r[0] + r[2] / 2, r[1] + r[3] / 2, {size: 14, weight: 700, color: '#4f3529', align: 'center'});
       E.hit(r, () => { dialog = null; app.sound('tick'); b.fn && b.fn(); }, 0);
@@ -465,6 +474,13 @@ module.exports = app => {
         await E.tween(140, p => { fx.squash = p; }); await E.tween(260, p => { fx.squash = 1 - p; }, E.ease.back);
         fx.squash = 0;
       }
+      // the slip moves on to the next thing to pack: first in the open bay, then anywhere
+      const cur = A().bags[A().current], open = x => x.opened && x.pieces.length < x.quantity;
+      if (cur && !open(cur) && cur.pieces.every(x => C.fits(cur, x))) {
+        let i = A().bags.findIndex(x => open(x) && C.kinds[x.kind].drawer === app.local.zoomBay);
+        if (i < 0) i = A().bags.findIndex(open);
+        if (i >= 0) { await E.tween(300, () => {}); app.change('station-card', i); }
+      }
       // nothing left to take in this bay: pull the camera back
       const still = A().bags.some(x => x.opened && x.pieces.length < x.quantity && C.kinds[x.kind].drawer === app.local.zoomBay);
       if (!still) app.local.zoomBay = null;
@@ -482,7 +498,7 @@ module.exports = app => {
       if (short) lines.push('盒里还少 ' + short + ' 件。');
       if (wrong) lines.push('有 ' + wrong + ' 件和珠子对不上，盒里会晃一晃。');
       app.sound('paper');
-      dialog = {title: '还没配齐', lines, buttons: [
+      dialog = {title: '这盒还没配好', lines: [], goods: a.bags.map(b => ({b, wrong: misfits(b), short: b.quantity - b.pieces.length})).filter(q => q.wrong || q.short > 0), buttons: [
         {label: '就这样寄出', fn: () => sealSequence(true)},
         {label: '回去补齐', primary: true}
       ]};

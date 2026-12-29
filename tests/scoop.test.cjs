@@ -111,3 +111,20 @@ test('full spoons vary in size while unfinished six-bead saves remain playable',
   damaged.orders[0].scoopsTaken = Infinity;
   assert.throws(() => C.validate(damaged));
 });
+
+test('turning the slip keeps undo, and undo turns back to the line it changed', () => {
+  let n = 0;
+  const vary = () => (n++ * .37) % 1;
+  let state = change(C.initial(), 'start-scoop-level', 1, vary);
+  state = change(change(state, 'scoop', null, vary), 'pour');
+  assert.ok(state.active.bags.length > 1);
+  if (state.active.current !== 0) state = change(state, 'station-card', 0);
+  const card = state.active.bags[0];
+  state = change(state, 'station-browse', {kind:card.kind, variant:0});
+  state = change(state, 'add-piece', {kind:card.kind, color:card.color, variant:0});
+  state = change(state, 'station-card', 1);
+  assert.equal(C.canUndo(state.active), true);
+  state = change(state, 'undo');
+  assert.equal(state.active.current, 0);
+  assert.equal(state.active.bags[0].pieces.length, 0);
+});

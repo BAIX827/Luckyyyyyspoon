@@ -65,6 +65,8 @@
   }
   const orderPhoto=o=>o.cards?LuckyCounter.photo(o):boxView(o.items);
   const uses=['戴着发箍去上课，刘海终于没挡住字。','拿到笔就想试写，我先写了你的店名。','新本子的第一页，我已经写上日期啦。','发夹戴上刚好，低头写字也很牢。','我挑了一张贴在日记的封面上。','硬币装好了，出门再也不用翻包底。','我用发圈扎好了头发，正好出门。','头发一盘，抓夹咔哒一下就扣好了。','发带挺合适，碎头发都拢住了。','我把书里最喜欢的那行划亮了。','刚写错的字，拿新橡皮一擦就干净了。','错的那一格已经盖住，重新写好了。','笔芯按出来一点点，正合手。','我撕了张便签，留在门口给家里人。','花胶带正好够贴住信封口。','流苏露在书外头，一翻就是昨天那页。','星星扣上钥匙串，摇起来叮当响。','车票装进卡套，明早就能用。','散在桌上的小东西全收到袋里了。','小镜子正好塞进我外套的口袋。','梳子已经放在玄关，出门前能用上。','削下来的木屑卷成了一朵小花。','我把四散的纸夹成了整整齐齐的一叠。','杯子刚洗好，第一杯想泡点茶。'];
+  // A clean box alternates between a line about the whole box and one about something in it.
+  const cleanBox=['这一盒配得刚刚好，都是我喜欢的小物！','拆开一件件摆在桌上，颜色都是我要的。','对着珠子数了一遍，一件不少。','本来想留着慢慢拆，结果一口气全拆完了。','盒子我也留下了，正好装这些小东西。','全倒在床上摆成一排，不知道先用哪个。','同桌看了也想要，我把你的店名写给她了。','一路寄过来，一样都没磕坏。'];
   function customerReply(o,level){
     const shortage=o.cards.find(b=>b.pieces.length<b.quantity);
     if(shortage)return '我数了两遍，'+C.kinds[shortage.kind].name+'还少'+(shortage.quantity-shortage.pieces.length)+units[shortage.kind]+'。';
@@ -76,7 +78,7 @@
         return '我认得这款'+C.kinds[b.kind].name+'，不过惦记的是'+C.itemName(b.color,b.kind,b.variant)+'。';
       }
     }
-    if(o.mode==='scoop')return '这一盒配得刚刚好，都是我喜欢的小物！';
+    if(o.mode==='scoop')return o.id%2 ? cleanBox[(o.id-1)/2%cleanBox.length] : uses[o.cards[o.id/2%o.cards.length].kind];
     if(level?.reply && C.cardsFor(level).every(b=>o.cards.some(c=>c.kind===b.kind&&c.quantity===b.quantity&&c.color===b.color&&c.variant===b.variant)))return level.reply;
     const focus=o.cards.find(b=>b.variant!==null||b.color!==o.theme)||o.cards[(o.id-1)%o.cards.length];
     return uses[focus.kind];
@@ -100,7 +102,7 @@
     const chapter=o.level?Math.floor((o.level-1)/10):-1;
     const earlier=s.orders.filter(x=>x.id!==o.id&&x.id<o.id);
     const crowned=chapter>=0&&C.perfectChapters(earlier.concat(o))[chapter]&&!C.perfectChapters(earlier)[chapter];
-    const crown=crowned?`<p class="chapter-crown">${C.chapters[chapter].name} 全部三星 · ${icon('star',16)} <b>+${C.chapterBonus}</b> 星币</p>`:'';
+    const crown=crowned?`<p class="chapter-crown">${C.chapters[chapter].name} · 全部三星 ${icon('star',16)} <b>+${C.chapterBonus}</b> 星币</p>`:'';
     const first=o.level===100?s.orders.find(x=>x.level===1):null;
     const photo=first?`<div class="paired-parcels"><figure>${orderPhoto(first)}<figcaption>阿梨的第一盒</figcaption></figure><figure>${orderPhoto(o)}<figcaption>第一百盒</figcaption></figure></div>`:detail?orderPhoto(o):LuckyCounter.sealedPhoto(o);
     const next=level&&o.level<100?primary('level-ticket','下一单',o.level+1):primary('new-order','随心接单');
@@ -114,7 +116,7 @@
       <div class="delivery-photo" aria-label="${first||detail?'本单的装盒照片':'寄出的包裹'}">${photo}</div>
       <i class="mail-envelope" aria-hidden="true"></i><article class="reply-paper"><div class="scroll reply-scroll"><div class="letter-head"><span>${level?C.levelName(level.id):'来信'}</span><small>#${num(o.id)}${o.mode==='scoop'?' · '+o.scoopTarget+' 勺':''}</small></div>
       <p class="customer-voice">“${reaction}${giftReply(o.gifts)}”</p><div class="letter-signature">—— ${o.customer}</div><div class="reply-totals"><span>${level?rating:'满意度 <b>'+o.satisfaction+'%</b>'}</span>${till}</div>${crown}
-      ${arrival}${o.stamp?'<p class="gift-note">纪念封签 · '+C.chapterFor(o.level).paper+'</p>':''}${rows?`<div class="receipt-fixes shortage-goods">${rows}</div>`:''}</div>
+      <div class="reply-extras">${o.stamp?'<p class="gift-note">纪念封签<br>'+C.chapterFor(o.level).paper+'</p>':''}${arrival}</div>${rows?`<div class="receipt-fixes shortage-goods">${rows}</div>`:''}</div>
       ${detail?'':`<div class="letter-foot">${button('book','关卡册','reply-bookmark')}${next}</div>`}</article>`,'shop-front delivery-front');
   }
   function play(s,l) {

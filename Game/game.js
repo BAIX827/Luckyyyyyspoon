@@ -137,12 +137,27 @@
       const matched=packed.pieces.every(g=>C.fits(card,g));
       if(matched){sound('match'+(local.streak%4));local.streak++;root.querySelector('.ticket-paper')?.classList.add('stamping');}else local.streak=0;
     }
+    if(!heldStock && await nextSlip(true))return true;
     if(state.active?.id===a.id && state.active.current===a.current && local.page==='play' &&
       state.active.bags[a.current].pieces.length===card.quantity && !state.active.bags.some(b=>
         b.opened && b.pieces.length<b.quantity && C.kinds[b.kind].drawer===local.zoomBay)){
       local.zoomBay=null;render();
     }
     return true;
+  }
+  // The slip moves on to the next thing to pack: first in the open bay, then anywhere.
+  async function nextSlip(stamp=false){
+    const a=state.active, card=a?.bags[a.current];
+    if(a?.mode!=='scoop' || a.stage!=='shelf' || local.page!=='play' || !card || card.pieces.length<card.quantity || !card.pieces.every(g=>C.fits(card,g)))return false;
+    const open=b=>b.opened && b.pieces.length<b.quantity, here=b=>open(b) && C.kinds[b.kind].drawer===local.zoomBay;
+    let i=a.bags.findIndex(here);if(i<0)i=a.bags.findIndex(open);
+    if(i<0)return false;
+    // Let the check mark finish stamping before the slip turns over.
+    if(stamp && !reduced())await new Promise(done=>setTimeout(done,300));
+    const stay=a.bags.some(here);
+    if(!await change('station-card',i,false))return false;
+    if(!stay)local.zoomBay=null;
+    render();return true;
   }
   const boxDone=a=>a.bags.every(b=>b.pieces.length===b.quantity && b.pieces.every(g=>C.fits(b,g)));
   async function sealSequence(force=false){
@@ -372,7 +387,7 @@
       case 'edit-variant':local.editVariant=n;local.editGoods=null;render();return;
       case 'edit-color':local.editGoods=goodsVal(val);render();return;
       case 'edit-confirm':if(await change('replace',{slot:local.editSlot,goods:local.editGoods},false)){local.selectedSlot=null;back();sound('tick');}return;
-      case 'undo':local.streak=0;if(await change('undo',null,false)){local.selectedSlot=null;render(true);sound('tick');}return;
+      case 'undo':local.streak=0;if(await change('undo',null,false)){local.selectedSlot=null;if(local.zoomBay && state.active.mode==='scoop' && state.active.stage==='shelf')local.zoomBay=state.active.drawer;render(true);sound('tick');}return;
       case 'next':local.selectedSlot=null;await change('next');return;
       case 'photo':local.selectedSlot=null;if(await change('photo',null,false)){local.zoomBay=null;render();sound('tick');}return;
       case 'rearrange':await change('rearrange');return;
@@ -394,7 +409,9 @@
   let heldStock=null, ignoreStockClick=false;
   function stopStockHold(){
     if(heldStock)clearTimeout(heldStock.timer);
+    const taken=heldStock?.taken;
     heldStock=null;
+    if(taken)queue(()=>nextSlip());
   }
   root.addEventListener('pointerdown',event=>{
     const el=event.target.closest('[data-act="add-piece"]');

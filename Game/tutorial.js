@@ -100,7 +100,7 @@ window.LuckyTutorial = (() => {
       if (scene.dataset.camera === 'near' && find('.shelf-bay.inspected'))
         hint = instruction('hold',`.shelf-bay.inspected [data-act="add-piece"][data-val="${card.color}|${card.kind}|${card.variant ?? 0}"]`,'按住不放，连续取货');
     } else if (lesson === 'first-order') {
-      if (a.current === firstBag && a.stage === 'shelf' && card) {
+      if (a.stage === 'shelf' && card) {
         const wrong = card.pieces.findIndex(g => !C.fits(card,g));
         if (wrong >= 0) hint = instruction('return',`[data-act="return-piece"][data-val="${a.current}|${wrong}"]`,'颜色不对，点它退回');
         else if (card.pieces.length < card.quantity) hint = pickingHint(card,false);
